@@ -37,9 +37,18 @@ describe("package versions", () => {
     expect(bindingsVersion("4.5.9", 3)).toBe("4.5.3");
     expect(bindingsVersion("1.9.23", 0)).toBe("1.9.0");
   });
+  test("a prerelease is an exact version too: its major and minor still give the package version (BND3-2)", () => {
+    expect(bindingsVersion("3.1.0-beta.0", 0)).toBe("3.1.0");
+    expect(bindingsVersion("3.1.0-beta.0", 2)).toBe("3.1.2");
+    expect(bindingsVersion("4.5.0-rc.1", 0)).toBe("4.5.0");
+  });
   test("a range or a tag is not an exact version", () => {
     expect(() => bindingsVersion("^4.5.0", 0)).toThrow();
-    expect(() => bindingsVersion("4.5.0-rc.1", 0)).toThrow();
+    expect(() => bindingsVersion("4.5.x", 0)).toThrow();
+    expect(() => bindingsVersion("latest", 0)).toThrow();
+    expect(() => bindingsVersion("4.5", 0)).toThrow();
+    expect(() => bindingsVersion("4.5.0+build.1", 0)).toThrow(); // build metadata: npm's tarball URLs do not carry it
+    expect(() => bindingsVersion(">=3.1.0-beta.0", 0)).toThrow();
   });
   test("archives are named from the package name and version", () => {
     expect(archiveFileName("bindgen_h3_js", "4.5.0")).toBe("bindgen_h3_js-4.5.0.tar.gz");

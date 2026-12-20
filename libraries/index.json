@@ -1,17 +1,23 @@
 {
   "libraries": [
+    { "npm": "@codemirror/view", "name": "bindgen_codemirror_view" },
     { "npm": "@types/d3", "name": "bindgen_types_d3" },
     { "npm": "@types/howler", "name": "bindgen_types_howler" },
     { "npm": "@types/leaflet", "name": "bindgen_types_leaflet" },
     { "npm": "@types/matter-js", "name": "bindgen_types_matter_js" },
+    { "npm": "@types/three", "name": "bindgen_types_three" },
     { "npm": "cesium", "name": "bindgen_cesium" },
     { "npm": "chart.js", "name": "bindgen_chart_js" },
     { "npm": "dayjs", "name": "bindgen_dayjs" },
     { "npm": "h3-js", "name": "bindgen_h3_js" },
     { "npm": "marked", "name": "bindgen_marked" },
+    { "npm": "monaco-editor", "name": "bindgen_monaco_editor" },
+    { "npm": "ol", "name": "bindgen_ol" },
+    { "npm": "pdfjs-dist", "name": "bindgen_pdfjs_dist" },
     { "npm": "phaser", "name": "bindgen_phaser" },
     { "npm": "pixi.js", "name": "bindgen_pixi_js" },
     { "npm": "rxjs", "name": "bindgen_rxjs" },
+    { "npm": "socket.io-client", "name": "bindgen_socket_io_client" },
     { "npm": "tone", "name": "bindgen_tone" }
   ]
 }

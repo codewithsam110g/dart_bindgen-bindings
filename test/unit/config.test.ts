@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, test } from "vitest";
 import { loadRepository, parseIndex, parseLibrary } from "../../src/config.ts";
 import { CheckFailure } from "../../src/errors.ts";
+import { isExactVersion } from "../../src/naming.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const H3 = readFileSync(join(root, "libraries/bindgen_h3_js/library.json"), "utf8");
@@ -32,7 +33,7 @@ function problemsOf(text: string): string[] {
 describe("the real configs", () => {
   test("the repository's index and every library config are valid", () => {
     const repository = loadRepository(root);
-    expect(repository.libraries.map((item) => item.name).sort()).toEqual(["bindgen_cesium", "bindgen_chart_js", "bindgen_dayjs", "bindgen_h3_js", "bindgen_marked", "bindgen_phaser", "bindgen_pixi_js", "bindgen_rxjs", "bindgen_tone", "bindgen_types_d3", "bindgen_types_howler", "bindgen_types_leaflet", "bindgen_types_matter_js"]);
+    expect(repository.libraries.map((item) => item.name).sort()).toEqual(["bindgen_cesium", "bindgen_chart_js", "bindgen_codemirror_view", "bindgen_dayjs", "bindgen_h3_js", "bindgen_marked", "bindgen_monaco_editor", "bindgen_ol", "bindgen_pdfjs_dist", "bindgen_phaser", "bindgen_pixi_js", "bindgen_rxjs", "bindgen_socket_io_client", "bindgen_tone", "bindgen_types_d3", "bindgen_types_howler", "bindgen_types_leaflet", "bindgen_types_matter_js", "bindgen_types_three"]);
     const leaflet = repository.libraries.find((item) => item.name === "bindgen_types_leaflet")!;
     expect(leaflet.packageVersion).toBe("1.9.0"); // @types/leaflet 1.9.23: major.minor, then our revision
     expect(leaflet.linked.map((item) => item.npm)).toEqual(["@types/geojson"]);
@@ -41,7 +42,7 @@ describe("the real configs", () => {
   test("every library pins an exact version and a sha512 integrity for each npm package it reads", () => {
     for (const item of loadRepository(root).libraries) {
       for (const ref of [item, ...item.linked, ...item.runtime.scripts]) {
-        expect(ref.version).toMatch(/^\d+\.\d+\.\d+$/);
+        expect(isExactVersion(ref.version), `${ref.npm}@${ref.version}`).toBe(true);
         expect(ref.integrity).toMatch(/^sha512-/);
       }
     }
@@ -86,6 +87,94 @@ describe("a library config", () => {
 
   test("refuses text that is not JSON", () => {
     expect(problemsOf("{")[0]).toMatch(/not valid JSON/);
+  });
+});
+
+describe("exact prerelease versions (BND3-2)", () => {
+  test("a linked package may pin an exact prerelease", () => {
+    const parsed = parseLibrary(library((c) => {
+      c.linked = [{ npm: "geotiff", version: "3.1.0-beta.0", integrity: INTEGRITY, license: "MIT" }];
+    }), "library.json", "/x");
+    expect(parsed.linked[0]!.version).toBe("3.1.0-beta.0");
+  });
+
+  test("the library itself, its runtime build and the generator may pin an exact prerelease", () => {
+    const parsed = parseLibrary(library((c) => {
+      c.version = "4.5.0-beta.1";
+      c.runtime.scripts[0].version = "4.5.0-beta.1";
+      c.generator.version = "2.0.0-dev.1";
+      c.changelog[0].version = "4.5.0"; // the package version is the library's major.minor and our revision
+    }), "library.json", "/x");
+    expect(parsed.version).toBe("4.5.0-beta.1");
+    expect(parsed.packageVersion).toBe("4.5.0");
+  });
+
+  test.each([
+    ["a caret range of a prerelease", (c: any) => { c.linked = [{ npm: "geotiff", version: "^3.1.0-beta.0", integrity: INTEGRITY, license: "MIT" }]; }, /not an exact version/],
+    ["a range of prereleases", (c: any) => { c.version = ">=4.5.0-beta.0"; }, /not an exact version/],
+    ["build metadata", (c: any) => { c.version = "4.5.0+build.1"; }, /not an exact version/],
+    ["a two-number version", (c: any) => { c.version = "4.5"; }, /not an exact version/],
+    ["a tag", (c: any) => { c.version = "latest"; }, /not an exact version/],
+  ])("refuses %s, which is not one exact version", (_label, change, expected) => {
+    expect(problemsOf(library(change)).join("\n")).toMatch(expected);
+  });
+});
+
+describe("the runtime script's loading path (BND3-3)", () => {
+  const moduleScript = (over: Record<string, unknown> = {}) => ({
+    npm: "fixture", version: "1.0.0", integrity: INTEGRITY, file: "index.js", load: "module", ...over,
+  });
+
+  test("a module script carries its global, and an AMD script its directory and modules", () => {
+    const parsed = parseLibrary(library((c) => {
+      c.runtime.scripts = [
+        moduleScript({ global: "NsLib" }),
+        { npm: "fixture-amd", version: "1.0.0", integrity: INTEGRITY, file: "min/vs/loader.js", load: "amd", dir: "min/vs", modules: ["vs/editor/editor.main"] },
+      ];
+    }), "library.json", "/x");
+    expect(parsed.runtime.scripts[0]).toMatchObject({ load: "module", global: "NsLib" });
+    expect(parsed.runtime.scripts[1]).toMatchObject({ load: "amd", dir: "min/vs", modules: ["vs/editor/editor.main"] });
+  });
+
+  test("without a load field a script is a classic script, as before BND3-3", () => {
+    const parsed = parseLibrary(library((c) => {
+      c.runtime.scripts = [{ npm: "h3-js", version: "4.5.0", integrity: INTEGRITY, file: "dist/h3-js.umd.js" }];
+    }), "library.json", "/x");
+    expect(parsed.runtime.scripts[0]!.load).toBe("classic");
+  });
+
+  test("a dependency's own release line does not have to match the typings', but the library's does", () => {
+    // @codemirror/view 6.44 runs with @codemirror/state 6.7: a runtime dependency is pinned by its integrity,
+    // not by the library's release line. The library's own runtime build still has to match.
+    const parsed = parseLibrary(library((c) => {
+      c.runtime.scripts = [
+        { npm: "h3-js", version: "4.5.0", integrity: INTEGRITY, file: "dist/h3-js.umd.js" },
+        moduleScript({ npm: "@codemirror/state", version: "6.7.6" }),
+      ];
+    }), "library.json", "/x");
+    expect(parsed.runtime.scripts).toHaveLength(2);
+    expect(problemsOf(library((c) => {
+      c.version = "6.44.3";
+      c.changelog[0].version = "6.44.0";
+      c.runtime.scripts = [moduleScript({ npm: "@codemirror/state", version: "6.7.6" })];
+    })).join("\n")).not.toMatch(/major\.minor/);
+    expect(problemsOf(library((c) => {
+      c.runtime.scripts = [{ npm: "h3-js", version: "5.0.0", integrity: INTEGRITY, file: "dist/h3-js.umd.js" }];
+    })).join("\n")).toMatch(/not on the same major\.minor/);
+  });
+
+  test.each([
+    ["a load that is not one of the three", (c: any) => { c.runtime.scripts[0].load = "esm"; }, /is not one of classic, module, amd/],
+    ["a global on a classic script", (c: any) => { c.runtime.scripts[0].global = "X"; }, /only used with load module/],
+    ["a global that is not a name", (c: any) => { c.runtime.scripts[0].load = "module"; c.runtime.scripts[0].global = "a b"; }, /not a JavaScript global name/],
+    ["a directory on a module script", (c: any) => { c.runtime.scripts[0].load = "module"; c.runtime.scripts[0].dir = "min/vs"; }, /only used with load amd/],
+    ["modules on a module script", (c: any) => { c.runtime.scripts[0].load = "module"; c.runtime.scripts[0].modules = ["a/b"]; }, /only used with load amd/],
+    ["an AMD script without modules", (c: any) => { c.runtime.scripts[0].load = "amd"; c.runtime.scripts[0].dir = "min/vs"; c.runtime.scripts[0].file = "min/vs/loader.js"; }, /is required with load amd/],
+    ["an AMD module IDs that do not share one paths key", (c: any) => { c.runtime.scripts[0].load = "amd"; c.runtime.scripts[0].dir = "min/vs"; c.runtime.scripts[0].file = "min/vs/loader.js"; c.runtime.scripts[0].modules = ["vs/editor/editor.main", "other/tool"]; }, /share one first segment/],
+    ["a loader outside the served directory", (c: any) => { c.runtime.scripts[0].load = "amd"; c.runtime.scripts[0].dir = "min/vs"; c.runtime.scripts[0].file = "loader.js"; c.runtime.scripts[0].modules = ["vs/editor/editor.main"]; }, /is not inside the served directory/],
+    ["a directory that leaves the package", (c: any) => { c.runtime.scripts[0].load = "amd"; c.runtime.scripts[0].dir = "../vs"; c.runtime.scripts[0].file = "../vs/loader.js"; c.runtime.scripts[0].modules = ["vs/editor/editor.main"]; }, /must be a relative path inside the package/],
+  ])("refuses %s", (_label, change, expected) => {
+    expect(problemsOf(library(change)).join("\n")).toMatch(expected);
   });
 });
 

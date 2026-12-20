@@ -13,10 +13,12 @@ export function isAllowedLicense(id: string): id is AllowedLicense {
 
 /**
  * Phrases every copy of each licence contains. This is a guard against a package whose `package.json` says MIT
- * and whose LICENSE file says something else; it is not legal review.
+ * and whose LICENSE file says something else; it is not legal review. A phrase must not depend on a style the
+ * licence itself does not fix: the MIT text is written with `"AS IS"` or `'AS IS'` (socket.io's packages use the
+ * single quotes), so the quote style is not part of the signature (BND3-1).
  */
 const SIGNATURES: Record<AllowedLicense, { has: RegExp[]; lacks?: RegExp[] }> = {
-  MIT: { has: [/permission is hereby granted, free of charge/, /the software is provided "as is"/] },
+  MIT: { has: [/permission is hereby granted, free of charge/, /the software is provided ['"]as is['"]/] },
   ISC: { has: [/permission to use, copy, modify, and\/or distribute this software for any purpose/] },
   "Apache-2.0": { has: [/apache license/, /version 2\.0, january 2004/] },
   "BSD-2-Clause": {

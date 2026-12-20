@@ -10,7 +10,7 @@ describe("the command line", () => {
   test("validate lists every library", () => {
     const result = cli("validate");
     expect(result.status).toBe(0);
-    expect(result.stdout).toContain("13 libraries, 13 index entries: all valid");
+    expect(result.stdout).toContain("19 libraries, 19 index entries: all valid");
     expect(result.stdout).toContain("bindgen_h3_js 4.5.0  (h3-js@4.5.0)");
   });
 

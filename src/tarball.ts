@@ -100,3 +100,22 @@ export async function extractFiles(tarball: Uint8Array, paths: string[]): Promis
   }
   return found;
 }
+
+/**
+ * Extracts every file under a directory of an npm tarball, into memory (the runtime test's AMD builds: their
+ * loaders fetch the modules from the page's server, so the whole tree has to be there). Only the files under
+ * the directory are read; the rest of the archive is walked, not held.
+ */
+export async function extractDir(tarball: Uint8Array, dir: string): Promise<Map<string, Uint8Array>> {
+  if (dir === "" || dir.split("/").some((part) => part === "" || part === "." || part === "..")) {
+    throw new CheckFailure("extraction", `${JSON.stringify(dir)} is not a directory path inside the package`);
+  }
+  const prefix = `${dir}/`;
+  const all = await readTarGz(tarball, { check: "extraction", stripFirst: true, want: (path) => path.startsWith(prefix) });
+  const found = new Map<string, Uint8Array>();
+  for (const path of all.keys()) {
+    if (path.startsWith(prefix)) found.set(path, all.get(path)!.data);
+  }
+  if (found.size === 0) throw new CheckFailure("extraction", `the package has no files under ${dir}`);
+  return found;
+}

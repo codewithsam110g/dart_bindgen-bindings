@@ -1,0 +1,37 @@
+{
+  "npm": "@types/three",
+  "version": "0.187.0",
+  "integrity": "sha512-v+vKNarUtk4n2QRZ4+CN5ygMM0ARUjXjIQl0R/unMUfmStFeVqGbgqarbrpoGTXRZoulSH16ePrVJVxPJEbMUA==",
+  "license": "MIT",
+  "entries": ["index.d.ts"],
+  "linked": [
+    {
+      "npm": "@types/webxr",
+      "version": "0.5.24",
+      "integrity": "sha512-h8fgEd/DpoS9CBrjEQXR+dIDraopAEfu4wYVNY2tEPwk60stPWhvZMf4Foo5FakuQ7HFZoa8WceaWFervK2Ovg==",
+      "license": "MIT"
+    }
+  ],
+  "generator": { "version": "2.0.0", "jsRoot": "THREE" },
+  "revision": 0,
+  "runtime": {
+    "scripts": [
+      {
+        "npm": "three",
+        "version": "0.187.0",
+        "integrity": "sha512-Qiu7R+Cmh8CstZsY1uJOSWnVlfo7ZtNLV7mF8Jltk3LB3AtDu9cRZlcnRKkAk8Y4z6KKw35z7Y7Urd7jWY8etA==",
+        "file": "build/three.module.js",
+        "load": "module",
+        "global": "THREE"
+      },
+      {
+        "npm": "three",
+        "version": "0.187.0",
+        "integrity": "sha512-Qiu7R+Cmh8CstZsY1uJOSWnVlfo7ZtNLV7mF8Jltk3LB3AtDu9cRZlcnRKkAk8Y4z6KKw35z7Y7Urd7jWY8etA==",
+        "file": "build/three.core.js",
+        "load": "module"
+      }
+    ]
+  },
+  "changelog": [{ "version": "0.187.0", "note": "First release: bindings for three 0.187.0 (typings @types/three 0.187.0)." }]
+}

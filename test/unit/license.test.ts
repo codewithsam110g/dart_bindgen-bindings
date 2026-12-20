@@ -61,6 +61,23 @@ describe("the licence check (BND1-3)", () => {
     expect(failure(() => checkLicense([subject({ licenseText: GPL_TEXT })])).message).toMatch(/does not read as MIT/);
   });
 
+  test("accepts the MIT text with either quote style, which socket.io's packages write (BND3-1)", () => {
+    // The engine.io packages write the same MIT text with single quotes; the check refused them before BND3-1.
+    const single = MIT_TEXT.replace('"AS IS"', "'AS IS'").replace('"Software"', "'Software'");
+    expect(() => checkLicense([subject({ licenseText: single })])).not.toThrow();
+  });
+
+  test("accepts the MIT text wrapped across lines, however the writer broke it (BND3-1)", () => {
+    const wrapped = "Permission is hereby granted, free of charge, to any person obtaining a copy\nof this software\nTHE SOFTWARE IS PROVIDED 'AS IS' AND THE AUTHOR DISCLAIMS ALL WARRANTIES.";
+    expect(() => checkLicense([subject({ licenseText: wrapped })])).not.toThrow();
+  });
+
+  test("still refuses a text that is not MIT, whichever quotes it uses", () => {
+    expect(failure(() => checkLicense([subject({ licenseText: GPL_TEXT.replace('"AS IS"', "'AS IS'") })])).message).toMatch(/does not read as MIT/);
+    const hyphen = MIT_TEXT.replace('"AS IS"', '"AS-IS"');
+    expect(failure(() => checkLicense([subject({ licenseText: hyphen })])).message).toMatch(/does not read as MIT/);
+  });
+
   test("tells BSD-2-Clause from BSD-3-Clause", () => {
     const threeClause = "Redistribution and use in source and binary forms. Redistributions of source code must retain. Neither the name of the holder.";
     expect(failure(() => checkLicense([subject({ declared: "BSD-2-Clause", packageJson: { license: "BSD-2-Clause" }, licenseText: threeClause })])).message).toMatch(/contains/);

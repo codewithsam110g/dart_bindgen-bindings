@@ -23,11 +23,22 @@ export function bindingsName(npmName: string): string {
   return PACKAGE_PREFIX + bare.toLowerCase().replace(/[^a-z0-9]/g, "_");
 }
 
+/**
+ * An exact npm version: three numbers with an optional prerelease (`3.1.0-beta.0`, BND3-2), no range and no
+ * tag. Build metadata (`+build`) is refused: npm's tarball URLs do not carry it reliably, and the brief's
+ * example is a prerelease. One place decides what "exact" means; `config.ts` validates with it too.
+ */
+const EXACT_VERSION = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/;
+
+export function isExactVersion(version: string): boolean {
+  return EXACT_VERSION.test(version);
+}
+
 /** The package version D-47 gives: the library's major and minor, and our revision counter as the patch. */
 export function bindingsVersion(npmVersion: string, revision: number): string {
-  const match = /^(\d+)\.(\d+)\.\d+$/.exec(npmVersion);
-  if (!match) throw new Error(`not an exact npm version: ${JSON.stringify(npmVersion)}`);
-  return `${match[1]}.${match[2]}.${revision}`;
+  if (!isExactVersion(npmVersion)) throw new Error(`not an exact npm version: ${JSON.stringify(npmVersion)}`);
+  const [major, minor] = npmVersion.split(".");
+  return `${major}.${minor}.${revision}`;
 }
 
 /** The file name of an archive, and so the name of the release asset. */

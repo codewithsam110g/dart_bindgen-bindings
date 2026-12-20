@@ -1,0 +1,23 @@
+{
+  "npm": "pdfjs-dist",
+  "version": "6.5.438",
+  "integrity": "sha512-vg8Pw1x+AFKy4AMDvhuWl5cOYV8d698UoEANoFFhc79hqXDnZQqnOXoxw3HG907WHOg1JYOvLhP756boddFxpA==",
+  "license": "Apache-2.0",
+  "entries": ["types/src/pdf.d.ts"],
+  "linked": [],
+  "generator": { "version": "2.0.0", "jsRoot": "pdfjsLib" },
+  "revision": 0,
+  "runtime": {
+    "scripts": [
+      {
+        "npm": "pdfjs-dist",
+        "version": "6.5.438",
+        "integrity": "sha512-vg8Pw1x+AFKy4AMDvhuWl5cOYV8d698UoEANoFFhc79hqXDnZQqnOXoxw3HG907WHOg1JYOvLhP756boddFxpA==",
+        "file": "build/pdf.mjs",
+        "load": "module",
+        "global": "pdfjsLib"
+      }
+    ]
+  },
+  "changelog": [{ "version": "6.5.0", "note": "First release: bindings for pdfjs-dist 6.5.438." }]
+}

@@ -1,0 +1,46 @@
+{
+  "npm": "socket.io-client",
+  "version": "4.8.4",
+  "integrity": "sha512-7wjKAvVXYOJsbmUgkWbnhPD4bFpkqrUR0++XOjpGFmqDqsqV1CI93VTraeExLxpjxEqrWgFoSRZu1ihjLWfkAA==",
+  "license": "MIT",
+  "entries": ["build/esm/index.d.ts"],
+  "linked": [
+    {
+      "npm": "@socket.io/component-emitter",
+      "version": "3.1.2",
+      "integrity": "sha512-9BCxFwvbGg/RsZK9tjXd8s4UcwR0MWeFQ1XEKIQVVvAGJyINdrqKMcTRyLoK8Rse1GjzLV9cwjWV1olXRWEXVA==",
+      "license": "MIT"
+    },
+    {
+      "npm": "engine.io-client",
+      "version": "6.6.9",
+      "integrity": "sha512-SW56tqPLLcpG30Jgq0wWmVrV7RPNmREu7H4u0OAxU8XBcuZW8QAZdILWX/tJlX1QrfzhbSU5Zdk5QQEuwuTqOQ==",
+      "license": "MIT"
+    },
+    {
+      "npm": "engine.io-parser",
+      "version": "5.2.3",
+      "integrity": "sha512-HqD3yTBfnBxIrbnM1DoD6Pcq8NECnh8d4As1Qgh0z5Gg3jRRIqijury0CL3ghu/edArpUYiYqQiDUQBIs4np3Q==",
+      "license": "MIT"
+    },
+    {
+      "npm": "socket.io-parser",
+      "version": "4.2.8",
+      "integrity": "sha512-MaEK2iu9n/P98lbHyfUbP5nOHpHjH263/awehFrMBuWGFtyc9p+UkdNDZ0/lk+YAJQQC10832Kn3KG2DXyGvwg==",
+      "license": "MIT"
+    }
+  ],
+  "generator": { "version": "2.0.0", "jsRoot": "io" },
+  "revision": 0,
+  "runtime": {
+    "scripts": [
+      {
+        "npm": "socket.io-client",
+        "version": "4.8.4",
+        "integrity": "sha512-7wjKAvVXYOJsbmUgkWbnhPD4bFpkqrUR0++XOjpGFmqDqsqV1CI93VTraeExLxpjxEqrWgFoSRZu1ihjLWfkAA==",
+        "file": "dist/socket.io.js"
+      }
+    ]
+  },
+  "changelog": [{ "version": "4.8.0", "note": "First release: bindings for socket.io-client 4.8.4." }]
+}

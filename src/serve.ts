@@ -30,6 +30,20 @@ const TYPES: Record<string, string> = {
   ".gz": "application/gzip",
   ".html": "text/html; charset=utf-8",
   ".txt": "text/plain; charset=utf-8",
+  // The runtime page (BND3-3) serves the real library's builds: Chrome loads an ES module only from a
+  // JavaScript MIME type, and a library's AMD tree fetches its modules, workers and assets the same way.
+  ".js": "text/javascript; charset=utf-8",
+  ".mjs": "text/javascript; charset=utf-8",
+  ".cjs": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".map": "application/json",
+  ".wasm": "application/wasm",
+  ".png": "image/png",
+  ".svg": "image/svg+xml",
+  ".woff": "font/woff",
+  ".woff2": "font/woff2",
+  ".ttf": "font/ttf",
+  ".otf": "font/otf",
 };
 
 /** A read-only static file server: GET and HEAD, no directory listings, no path outside the root. */

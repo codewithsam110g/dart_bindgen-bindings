@@ -1,0 +1,24 @@
+{
+  "npm": "monaco-editor",
+  "version": "0.58.0",
+  "integrity": "sha512-Lj5hlfT4zdM5GSG9VxTHslWnwibGBvO6d9Mq/+9zmb1CkTZnib4+uAZUKl1zg+tMHRgY2OGax6hHKZNBtldR1g==",
+  "license": "MIT",
+  "entries": ["monaco.d.ts"],
+  "linked": [],
+  "generator": { "version": "2.0.0", "jsRoot": "monaco" },
+  "revision": 0,
+  "runtime": {
+    "scripts": [
+      {
+        "npm": "monaco-editor",
+        "version": "0.58.0",
+        "integrity": "sha512-Lj5hlfT4zdM5GSG9VxTHslWnwibGBvO6d9Mq/+9zmb1CkTZnib4+uAZUKl1zg+tMHRgY2OGax6hHKZNBtldR1g==",
+        "file": "min/vs/loader.js",
+        "load": "amd",
+        "dir": "min/vs",
+        "modules": ["vs/editor/editor.main"]
+      }
+    ]
+  },
+  "changelog": [{ "version": "0.58.0", "note": "First release: bindings for monaco-editor 0.58.0." }]
+}

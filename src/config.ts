@@ -2,7 +2,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { CheckFailure } from "./errors.ts";
 import { declaredLicenseProblems } from "./license.ts";
-import { bindingsName, bindingsVersion, isNpmName } from "./naming.ts";
+import { bindingsName, bindingsVersion, isExactVersion, isNpmName } from "./naming.ts";
 
 /**
  * The config format is JSON, one file per library: `libraries/<name>/library.json`. JSON because Node reads it
@@ -15,7 +15,7 @@ import { bindingsName, bindingsVersion, isNpmName } from "./naming.ts";
 export interface PackageRef {
   /** The npm package name. */
   npm: string;
-  /** An exact version: three numbers, no range, no tag. */
+  /** An exact version: three numbers with an optional prerelease (BND3-2), no range, no tag. */
   version: string;
   /** npm's `dist.integrity` for that version's tarball: `sha512-` and base64. */
   integrity: string;
@@ -27,8 +27,19 @@ export interface LinkedTyping extends PackageRef {
 }
 
 export interface RuntimeScript extends PackageRef {
-  /** The browser build to load, relative to the package root. */
+  /** The browser build to load, relative to the package root. For an AMD build, the loader's file. */
   file: string;
+  /**
+   * How the page loads it (BND3-3): a classic script inlined into the page (the default, as before), an ES
+   * module imported from a file the page serves, or an AMD build loaded with the package's own loader.
+   */
+  load?: "classic" | "module" | "amd";
+  /** module only: the global the module's namespace is merged into, e.g. `THREE` or `CM`. */
+  global?: string;
+  /** amd only: the directory of the package that holds the AMD tree; it is served whole. */
+  dir?: string;
+  /** amd only: the AMD module IDs to require after the loader, e.g. `["vs/editor/editor.main"]`. */
+  modules?: string[];
 }
 
 export interface ChangelogEntry {
@@ -75,7 +86,6 @@ export interface IndexEntry {
 }
 
 export const SHA512_INTEGRITY = /^sha512-[A-Za-z0-9+/]{86}==$/;
-const EXACT_VERSION = /^\d+\.\d+\.\d+$/;
 const JS_ROOT = /^[A-Za-z_$][A-Za-z0-9_$]*(\.[A-Za-z_$][A-Za-z0-9_$]*)*$/;
 
 /** The files the runtime test is made of, by convention, in `libraries/<name>/runtime/`. */
@@ -124,8 +134,8 @@ function packageRef(object: Json, path: string, problems: Problems): PackageRef 
   const version = string(object, "version", path, problems);
   const integrity = string(object, "integrity", path, problems);
   if (npm !== undefined && !isNpmName(npm)) problems.add(`${path}.npm`, `${JSON.stringify(npm)} is not a valid npm package name`);
-  if (version !== undefined && !EXACT_VERSION.test(version)) {
-    problems.add(`${path}.version`, `${JSON.stringify(version)} is not an exact version (three numbers, no range or tag)`);
+  if (version !== undefined && !isExactVersion(version)) {
+    problems.add(`${path}.version`, `${JSON.stringify(version)} is not an exact version (three numbers with an optional prerelease, no range or tag)`);
   }
   if (integrity !== undefined && !SHA512_INTEGRITY.test(integrity)) {
     problems.add(`${path}.integrity`, "must be npm's sha512 integrity string (sha512- and base64)");
@@ -197,7 +207,7 @@ export function parseLibrary(text: string, file: string, dir: string): Library {
   if (generator) {
     const version = string(generator, "version", "$.generator", problems);
     const jsRoot = string(generator, "jsRoot", "$.generator", problems, true);
-    if (version !== undefined && !EXACT_VERSION.test(version)) {
+    if (version !== undefined && !isExactVersion(version)) {
       problems.add("$.generator.version", `${JSON.stringify(version)} is not an exact version`);
     }
     if (jsRoot !== undefined && !JS_ROOT.test(jsRoot)) problems.add("$.generator.jsRoot", `${JSON.stringify(jsRoot)} is not a JavaScript global name`);
@@ -217,15 +227,76 @@ export function parseLibrary(text: string, file: string, dir: string): Library {
     } else {
       runtime.scripts.forEach((item, index) => {
         const path = `$.runtime.scripts[${index}]`;
-        const script = object(item, path, ["npm", "version", "integrity", "file"], problems);
+        const script = object(item, path, ["npm", "version", "integrity", "file", "load", "global", "dir", "modules"], problems);
         if (!script) return;
         const ref = packageRef(script, path, problems);
         const scriptFile = string(script, "file", path, problems);
-        if (scriptFile !== undefined) relativePath(scriptFile, `${path}.file`, problems, /\.js$/, ".js");
+
+        const load = script.load;
+        if (load !== undefined && load !== "classic" && load !== "module" && load !== "amd") {
+          problems.add(`${path}.load`, `${JSON.stringify(load)} is not one of classic, module, amd`);
+        }
+        const kind = load === "module" || load === "amd" ? load : "classic";
+        // A module build may be .mjs or .cjs; a classic script and an AMD loader are .js (BND3-3).
+        if (scriptFile !== undefined) {
+          if (kind === "module") relativePath(scriptFile, `${path}.file`, problems, /\.(?:js|mjs|cjs)$/, ".js, .mjs or .cjs");
+          else relativePath(scriptFile, `${path}.file`, problems, /\.js$/, ".js");
+        }
+        // Each field belongs to one loading path (BND3-3); a field of another path is a mistake, not an option.
+        let global: string | undefined;
+        if (script.global !== undefined) {
+          if (kind !== "module") problems.add(`${path}.global`, "is only used with load module");
+          else {
+            global = string(script, "global", path, problems);
+            if (global !== undefined && !JS_ROOT.test(global)) problems.add(`${path}.global`, `${JSON.stringify(global)} is not a JavaScript global name`);
+          }
+        }
+        let dir: string | undefined;
+        let modules: string[] | undefined;
+        if (script.dir !== undefined) {
+          if (kind !== "amd") problems.add(`${path}.dir`, "is only used with load amd");
+          else {
+            dir = string(script, "dir", path, problems);
+            if (dir !== undefined && (dir.startsWith("/") || dir.includes("\\") || dir.split("/").some((part) => part === ".." || part === "." || part === ""))) {
+              problems.add(`${path}.dir`, `${JSON.stringify(dir)} must be a relative path inside the package, with no "..", "." or empty part`);
+            }
+            if (dir !== undefined && scriptFile !== undefined && !scriptFile.startsWith(`${dir}/`)) {
+              problems.add(`${path}.file`, `${JSON.stringify(scriptFile)} is not inside the served directory ${JSON.stringify(dir)}`);
+            }
+          }
+        }
+        if (script.modules !== undefined) {
+          if (kind !== "amd") problems.add(`${path}.modules`, "is only used with load amd");
+          else if (!Array.isArray(script.modules)) problems.add(`${path}.modules`, "must be an array of AMD module IDs");
+          else {
+            modules = [];
+            script.modules.forEach((module, moduleIndex) => {
+              if (typeof module !== "string" || module === "") problems.add(`${path}.modules[${moduleIndex}]`, "must be a non-empty string");
+              else modules!.push(module);
+            });
+            if (modules.length === 0) problems.add(`${path}.modules`, "must name at least one module to load");
+            else {
+              // The page gives the loader one require.config paths entry: the first segment of the module IDs.
+              const prefix = modules[0]!.split("/")[0];
+              if (modules.some((module) => module.split("/")[0] !== prefix)) {
+                problems.add(`${path}.modules`, "every module ID must share one first segment, the require.config paths key");
+              }
+            }
+          }
+        }
+        if (kind === "amd") {
+          if (script.dir === undefined) problems.add(`${path}.dir`, "is required with load amd: the directory the modules are served from");
+          if (script.modules === undefined) problems.add(`${path}.modules`, "is required with load amd: the module IDs to load");
+        }
+
         if (ref && scriptFile !== undefined) {
-          scripts.push({ ...ref, file: scriptFile });
-          // The typings describe one release line; testing them against another would prove nothing.
-          if (main && majorMinor(ref.version) !== majorMinor(main.version)) {
+          scripts.push({ ...ref, file: scriptFile, load: kind, ...(global !== undefined ? { global } : {}), ...(dir !== undefined ? { dir } : {}), ...(modules !== undefined ? { modules } : {}) });
+          // The typings describe one release line; testing them against another would prove nothing. That is a
+          // fact about the library's own runtime build: a typings package's dependencies have release lines of
+          // their own (@codemirror/view 6.44 runs with @codemirror/state 6.7), so the check applies only to the
+          // script that is the library itself: its own npm name, or the unscoped name of an @types package.
+          const ownRuntime = main !== undefined && (ref.npm === main.npm || (main.npm.startsWith("@types/") && ref.npm === main.npm.slice("@types/".length)));
+          if (ownRuntime && majorMinor(ref.version) !== majorMinor(main.version)) {
             problems.add(`${path}.version`, `${ref.version} is not on the same major.minor as the typings (${main.version}), so the runtime test would not test these typings`);
           }
         }
@@ -243,7 +314,7 @@ export function parseLibrary(text: string, file: string, dir: string): Library {
       if (!entry) return;
       const version = string(entry, "version", path, problems);
       const note = string(entry, "note", path, problems);
-      if (version !== undefined && !EXACT_VERSION.test(version)) problems.add(`${path}.version`, `${JSON.stringify(version)} is not a version`);
+      if (version !== undefined && !isExactVersion(version)) problems.add(`${path}.version`, `${JSON.stringify(version)} is not a version`);
       if (note !== undefined && /[\r\n]/.test(note)) problems.add(`${path}.note`, "must be one line");
       if (version !== undefined && note !== undefined) changelog.push({ version, note });
     });

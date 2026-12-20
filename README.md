@@ -10,19 +10,25 @@ Nothing has been released yet. The repository exists only on one machine so far:
 |---|---|---|---|
 | `bindgen_cesium` | cesium 1.148.1 | Apache-2.0 | 1.148.0 |
 | `bindgen_chart_js` | chart.js 4.6.3, with @kurkle/color 0.6.6 | MIT | 4.6.0 |
+| `bindgen_codemirror_view` | @codemirror/view 6.44.3, with @codemirror/state 6.7.6, style-mod 4.1.5 | MIT | 6.44.0 |
 | `bindgen_dayjs` | dayjs 1.11.23 | MIT | 1.11.0 |
 | `bindgen_h3_js` | h3-js 4.5.0 | Apache-2.0 | 4.5.0 |
 | `bindgen_marked` | marked 18.4.1 | MIT | 18.4.0 |
+| `bindgen_monaco_editor` | monaco-editor 0.58.0 | MIT | 0.58.0 |
+| `bindgen_ol` | ol 10.11.0, with geotiff 3.1.0-beta.0, @types/rbush 4.0.0 | BSD-2-Clause | 10.11.0 |
+| `bindgen_pdfjs_dist` | pdfjs-dist 6.5.438 | Apache-2.0 | 6.5.0 |
 | `bindgen_phaser` | phaser 4.3.0 | MIT | 4.3.0 |
 | `bindgen_pixi_js` | pixi.js 8.23.0, with @types/earcut 3.0.0, colord 2.14.1, eventemitter3 5.0.4, tiny-lru 11.4.7 | MIT | 8.23.0 |
 | `bindgen_rxjs` | rxjs 7.8.2 | Apache-2.0 | 7.8.0 |
+| `bindgen_socket_io_client` | socket.io-client 4.8.4, with @socket.io/component-emitter 3.1.2, engine.io-client 6.6.9, engine.io-parser 5.2.3, socket.io-parser 4.2.8 | MIT | 4.8.0 |
 | `bindgen_tone` | tone 15.1.22, with automation-events 7.1.19, standardized-audio-context 25.3.77 | MIT | 15.1.0 |
 | `bindgen_types_d3` | @types/d3 7.4.3, with its 30 linked typings packages | MIT | 7.4.0 |
 | `bindgen_types_howler` | @types/howler 2.2.13 | MIT | 2.2.0 |
 | `bindgen_types_leaflet` | @types/leaflet 1.9.23, with @types/geojson 7946.0.16 | MIT | 1.9.0 |
 | `bindgen_types_matter_js` | @types/matter-js 0.20.2 | MIT | 0.20.0 |
+| `bindgen_types_three` | @types/three 0.187.0, with @types/webxr 0.5.24 | MIT | 0.187.0 |
 
-The list is the subset of the dart_bindgen project's 26 real packages that meets the bar: a library is added when its package builds, passes every check and rebuilds byte-identically. Some widely used packages are not listed yet because their library has no browser build the runtime test can load, or because of a generator gap; [docs/design.md](docs/design.md) says which and why.
+The list is the subset of the dart_bindgen project's 26 real packages that meets the bar: a library is added when its package builds, passes every check and rebuilds byte-identically. The libraries still not listed are hls.js, @types/google.maps (the library is not distributed on npm), @types/jquery, @types/lodash, konva, highlight.js and maplibre-gl; [docs/design.md](docs/design.md) says which reason each one has.
 
 A package is named `bindgen_` followed by the npm name in lowercase, with the leading `@` dropped and every other character that is not a letter or a digit turned into `_`. The first two numbers of its version are those of the library, and the last number counts our own revisions of the bindings for that library version.
 

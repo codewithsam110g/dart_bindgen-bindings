@@ -18,8 +18,8 @@ import { assembleLicense, checkLicense, findLicenseFile, findNoticeFile, type Li
 import { archiveFileName, recordFileName } from "./naming.ts";
 import { fetchTarball, type FetchOptions } from "./npm.ts";
 import { pubspecFor, renderChangelog, renderPubspec, renderReadme, type Pubspec } from "./package.ts";
-import { checkRuntime, findChrome } from "./runtime.ts";
-import { extractFiles, extractTypings, readTarGz } from "./tarball.ts";
+import { checkRuntime, findChrome, type RuntimeScript } from "./runtime.ts";
+import { extractDir, extractFiles, extractTypings, readTarGz } from "./tarball.ts";
 
 export interface BuildOptions {
   /** The repository root: where `node_modules/dart_bindgen_*` (published generators) are. */
@@ -177,11 +177,23 @@ export async function buildTwice(library: Library, options: BuildOptions, base: 
 
 /** The runtime test's files for a library: the real library's browser builds, and the committed program and answers. */
 async function loadRuntimeTest(library: Library, options: BuildOptions) {
-  const scripts: { name: string; data: Uint8Array }[] = [];
+  const scripts: RuntimeScript[] = [];
   for (const script of library.runtime.scripts) {
     const tarball = await fetchTarball(script, options.fetch);
-    const found = await extractFiles(tarball, [script.file]);
-    scripts.push({ name: `${script.npm}/${script.file}`, data: found.get(script.file)! });
+    const load = script.load ?? "classic";
+    if (load === "amd") {
+      // The AMD loader fetches the modules from the page's server, so the whole directory is taken (BND3-3).
+      const files = await extractDir(tarball, script.dir!);
+      scripts.push({ name: `${script.npm} ${script.dir}`, load, npm: script.npm, files, loader: script.file, dir: script.dir, modules: script.modules });
+    } else {
+      const found = await extractFiles(tarball, [script.file]);
+      scripts.push({
+        name: `${script.npm} ${script.file}`,
+        load,
+        data: found.get(script.file)!,
+        ...(load === "module" ? { npm: script.npm, servePath: `${script.npm}/${script.file}`, global: script.global } : {}),
+      });
+    }
   }
   const read = (file: string): string => readFileSync(join(library.dir, "runtime", file), "utf8");
   return { program: read(RUNTIME_FILES.program), oracle: read(RUNTIME_FILES.oracle), expected: read(RUNTIME_FILES.expected), scripts };
