@@ -1,0 +1,21 @@
+{
+  "npm": "dayjs",
+  "version": "1.11.23",
+  "integrity": "sha512-QDTCU0M0MxR3hQfnlDJfwekQiaanm1ubOD231u73WBckQ/fsamwRLiE2GBz6D3a/xF1NgfiDLJjXBa1hYOYTtQ==",
+  "license": "MIT",
+  "entries": ["index.d.ts"],
+  "linked": [],
+  "generator": { "version": "2.0.0" },
+  "revision": 0,
+  "runtime": {
+    "scripts": [
+      {
+        "npm": "dayjs",
+        "version": "1.11.23",
+        "integrity": "sha512-QDTCU0M0MxR3hQfnlDJfwekQiaanm1ubOD231u73WBckQ/fsamwRLiE2GBz6D3a/xF1NgfiDLJjXBa1hYOYTtQ==",
+        "file": "dayjs.min.js"
+      }
+    ]
+  },
+  "changelog": [{ "version": "1.11.0", "note": "First release: bindings for dayjs 1.11.23." }]
+}

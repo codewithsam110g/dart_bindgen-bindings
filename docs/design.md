@@ -95,10 +95,23 @@ Every action is pinned to a commit SHA with its version in a comment, and a test
 - That `gh release create --draft`, `gh release edit --draft=false` and the redirect of a real release download work as the scripts and the trial assume. The trial used a local redirect, not GitHub's.
 - That a push to the `pub-index` branch works with the job's token, and that the site can deploy from it.
 - That a build on the runner gives the same SHA-256 as a build on another machine. Only the same machine has been shown.
-- That `dart_bindgen` 2.0.0, once published, builds the three libraries the way the local build does.
+- That `dart_bindgen` 2.0.0, once published, builds the libraries the way the local build does.
+
+## What the other libraries taught
+
+The BND-2 round worked through the 23 other real packages of the generator project and offered ten of them. What they showed:
+
+- The runtime page loads a library's browser build as a classic script and reads the answers right after the program runs, so a runtime test has to be synchronous and deterministic. A library whose npm package holds no classic-script build cannot have its runtime test and is not offered: three (through @types/three), maplibre-gl, pdfjs-dist, highlight.js, @codemirror/view and monaco-editor ship only ES-module, CommonJS or AMD builds, and the Google Maps library is not distributed on npm at all. Teaching the page to load module scripts and wait for them is a change to the build tool, so it is a proposal, not made here.
+- Answers must not depend on the clock, the time zone or the machine, and not on state the test's own calls change: howler turns its `autoUnlock` off when a sound is constructed, so the test does not read it.
+- The generator routes a module's default export under `--js-root` to `<root>.default`. hls.js's script build defines its global as the class itself, so every call through the `Hls` class would fail at runtime; its package is not offered. The runtime test is what showed this: the typings analyze and compile either way.
+- An entry file whose only export is `export default X` or `export = X` writes no library, so a config for konva or @types/jquery would fail the check that the entry library exists. @types/lodash is emptier: its whole API is external module augmentations, which the generator suppresses, so its bindings declare `_` and nothing else.
+- chart.js's typings re-export ambiguous names explicitly from one module; the generated entry hides those names instead of showing them from that module, and three of them (`Interaction`, `layouts`, `registry`) bind to `Chart._default`, which the runtime does not have. Its test imports the typings library that declares the `Chart` class.
+- ol links geotiff, and the only geotiff version on the range ol declares is a prerelease (3.1.0-beta.0); the config format takes exact three-number versions, so the linked package cannot be pinned and ol is not offered.
+- The licence check reads MIT text for the phrase `the software is provided "as is"` with double quotes. The socket.io packages write their MIT text with single quotes, which is the same licence, so socket.io-client is not offered until the check accepts both.
+- Where a library's useful entry is overloaded, the test keeps the generated numbered name (`marked_3`, `dayjs_1`, `Howler.volume_1`, and rxjs's `of_4`, `pipe_3`, `subscribe_2` and `map_1`). The generator repository has a brief (OVL) to rename `dart:js_interop` overloads after their string literal; these calls are the tests to revisit when that lands.
 
 ## Open points
 
 - Decide the licence of this repository, which has none yet, and add the file.
 - Create the GitHub repository, turn on immutable releases, and run the workflow once with `workflow_dispatch`.
-- Publish dart_bindgen 2.0.0, add its alias to `package.json`, and rebuild the three libraries without `--dev-generator`.
+- Publish dart_bindgen 2.0.0, add its alias to `package.json`, and rebuild every library without `--dev-generator`.

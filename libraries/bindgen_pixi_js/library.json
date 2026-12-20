@@ -1,0 +1,46 @@
+{
+  "npm": "pixi.js",
+  "version": "8.23.0",
+  "integrity": "sha512-RkWSwo+mAR0d7MKnJ20IjKkWGPdFh1C0adBRYYLa+SGdxTfbrr6RnQyZZRwjBaG/bDAIQqgBcTBbiNsN6iKFVQ==",
+  "license": "MIT",
+  "entries": ["lib/index.d.ts"],
+  "linked": [
+    {
+      "npm": "@types/earcut",
+      "version": "3.0.0",
+      "integrity": "sha512-k/9fOUGO39yd2sCjrbAJvGDEQvRwRnQIZlBz43roGwUZo5SHAmyVvSFyaVVZkicRVCaDXPKlbxrUcBuJoSWunQ==",
+      "license": "MIT"
+    },
+    {
+      "npm": "colord",
+      "version": "2.14.1",
+      "integrity": "sha512-oAnRdUZtIoONz9y5JZEM/Ogg4m/eYIvpCvzFZIFOPfraLqVYTmevf61yeIhcLq/9EXztGOwF4O36pCu143BqGw==",
+      "license": "MIT"
+    },
+    {
+      "npm": "eventemitter3",
+      "version": "5.0.4",
+      "integrity": "sha512-mlsTRyGaPBjPedk6Bvw+aqbsXDtoAyAzm5MO7JgU+yVRyMQ5O8bD4Kcci7BS85f93veegeCPkL8R4GLClnjLFw==",
+      "license": "MIT"
+    },
+    {
+      "npm": "tiny-lru",
+      "version": "11.4.7",
+      "integrity": "sha512-w/Te7uMUVeH0CR8vZIjr+XiN41V+30lkDdK+NRIDCUYKKuL9VcmaUEmaPISuwGhLlrTGh5yu18lENtR9axSxYw==",
+      "license": "BSD-3-Clause"
+    }
+  ],
+  "generator": { "version": "2.0.0", "jsRoot": "PIXI" },
+  "revision": 0,
+  "runtime": {
+    "scripts": [
+      {
+        "npm": "pixi.js",
+        "version": "8.23.0",
+        "integrity": "sha512-RkWSwo+mAR0d7MKnJ20IjKkWGPdFh1C0adBRYYLa+SGdxTfbrr6RnQyZZRwjBaG/bDAIQqgBcTBbiNsN6iKFVQ==",
+        "file": "dist/pixi.js"
+      }
+    ]
+  },
+  "changelog": [{ "version": "8.23.0", "note": "First release: bindings for pixi.js 8.23.0." }]
+}

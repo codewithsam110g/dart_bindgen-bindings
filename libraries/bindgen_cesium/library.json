@@ -1,0 +1,21 @@
+{
+  "npm": "cesium",
+  "version": "1.148.1",
+  "integrity": "sha512-Lvx3l9KRI6QiPf8E/lkL869a/JzfjOVNeTEtmaqPsOo2Z2jXKets8LrsASCP5D9NgiFa0MCKKOQYGSgbRzWN3g==",
+  "license": "Apache-2.0",
+  "entries": ["Source/Cesium.d.ts"],
+  "linked": [],
+  "generator": { "version": "2.0.0", "jsRoot": "Cesium" },
+  "revision": 0,
+  "runtime": {
+    "scripts": [
+      {
+        "npm": "cesium",
+        "version": "1.148.1",
+        "integrity": "sha512-Lvx3l9KRI6QiPf8E/lkL869a/JzfjOVNeTEtmaqPsOo2Z2jXKets8LrsASCP5D9NgiFa0MCKKOQYGSgbRzWN3g==",
+        "file": "Build/Cesium/Cesium.js"
+      }
+    ]
+  },
+  "changelog": [{ "version": "1.148.0", "note": "First release: bindings for cesium 1.148.1." }]
+}

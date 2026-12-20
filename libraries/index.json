@@ -1,7 +1,17 @@
 {
   "libraries": [
+    { "npm": "@types/d3", "name": "bindgen_types_d3" },
+    { "npm": "@types/howler", "name": "bindgen_types_howler" },
     { "npm": "@types/leaflet", "name": "bindgen_types_leaflet" },
     { "npm": "@types/matter-js", "name": "bindgen_types_matter_js" },
-    { "npm": "h3-js", "name": "bindgen_h3_js" }
+    { "npm": "cesium", "name": "bindgen_cesium" },
+    { "npm": "chart.js", "name": "bindgen_chart_js" },
+    { "npm": "dayjs", "name": "bindgen_dayjs" },
+    { "npm": "h3-js", "name": "bindgen_h3_js" },
+    { "npm": "marked", "name": "bindgen_marked" },
+    { "npm": "phaser", "name": "bindgen_phaser" },
+    { "npm": "pixi.js", "name": "bindgen_pixi_js" },
+    { "npm": "rxjs", "name": "bindgen_rxjs" },
+    { "npm": "tone", "name": "bindgen_tone" }
   ]
 }

@@ -1,0 +1,21 @@
+{
+  "npm": "marked",
+  "version": "18.4.1",
+  "integrity": "sha512-t0LCLuEv9HH38OZDnLhwUQZ/bwCeg0tK8eY3ssZHKEtiYW0nS5CKWqwETSt/pP6OC46Zwa26S1m5bwbjKTJgPA==",
+  "license": "MIT",
+  "entries": ["lib/marked.d.ts"],
+  "linked": [],
+  "generator": { "version": "2.0.0", "jsRoot": "marked" },
+  "revision": 0,
+  "runtime": {
+    "scripts": [
+      {
+        "npm": "marked",
+        "version": "18.4.1",
+        "integrity": "sha512-t0LCLuEv9HH38OZDnLhwUQZ/bwCeg0tK8eY3ssZHKEtiYW0nS5CKWqwETSt/pP6OC46Zwa26S1m5bwbjKTJgPA==",
+        "file": "lib/marked.umd.js"
+      }
+    ]
+  },
+  "changelog": [{ "version": "18.4.0", "note": "First release: bindings for marked 18.4.1." }]
+}

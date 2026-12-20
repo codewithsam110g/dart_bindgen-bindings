@@ -1,0 +1,21 @@
+{
+  "npm": "rxjs",
+  "version": "7.8.2",
+  "integrity": "sha512-dhKf903U/PQZY6boNNtAGdWbG85WAbjT/1xYoZIC7FAY0yWapOBQVsVrDl58W86//e1VpMNBtRV4MaXfdMySFA==",
+  "license": "Apache-2.0",
+  "entries": ["dist/types/index.d.ts"],
+  "linked": [],
+  "generator": { "version": "2.0.0", "jsRoot": "rxjs" },
+  "revision": 0,
+  "runtime": {
+    "scripts": [
+      {
+        "npm": "rxjs",
+        "version": "7.8.2",
+        "integrity": "sha512-dhKf903U/PQZY6boNNtAGdWbG85WAbjT/1xYoZIC7FAY0yWapOBQVsVrDl58W86//e1VpMNBtRV4MaXfdMySFA==",
+        "file": "dist/bundles/rxjs.umd.js"
+      }
+    ]
+  },
+  "changelog": [{ "version": "7.8.0", "note": "First release: bindings for rxjs 7.8.2." }]
+}

@@ -32,7 +32,7 @@ function problemsOf(text: string): string[] {
 describe("the real configs", () => {
   test("the repository's index and every library config are valid", () => {
     const repository = loadRepository(root);
-    expect(repository.libraries.map((item) => item.name).sort()).toEqual(["bindgen_h3_js", "bindgen_types_leaflet", "bindgen_types_matter_js"]);
+    expect(repository.libraries.map((item) => item.name).sort()).toEqual(["bindgen_cesium", "bindgen_chart_js", "bindgen_dayjs", "bindgen_h3_js", "bindgen_marked", "bindgen_phaser", "bindgen_pixi_js", "bindgen_rxjs", "bindgen_tone", "bindgen_types_d3", "bindgen_types_howler", "bindgen_types_leaflet", "bindgen_types_matter_js"]);
     const leaflet = repository.libraries.find((item) => item.name === "bindgen_types_leaflet")!;
     expect(leaflet.packageVersion).toBe("1.9.0"); // @types/leaflet 1.9.23: major.minor, then our revision
     expect(leaflet.linked.map((item) => item.npm)).toEqual(["@types/geojson"]);

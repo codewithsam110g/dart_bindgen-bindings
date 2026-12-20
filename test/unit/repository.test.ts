@@ -220,7 +220,7 @@ describe("which libraries CI builds", () => {
   });
 
   test.each(["src/build.ts", "package.json", "pnpm-lock.yaml", ".node-version", ".dart-version", ".github/workflows/bindings.yml", "tsconfig.json"])("a change to the build tool (%s) selects every library", (path) => {
-    expect(plan(repository, [path])).toEqual(["bindgen_h3_js", "bindgen_types_leaflet", "bindgen_types_matter_js"]);
+    expect(plan(repository, [path])).toEqual(["bindgen_cesium", "bindgen_chart_js", "bindgen_dayjs", "bindgen_h3_js", "bindgen_marked", "bindgen_phaser", "bindgen_pixi_js", "bindgen_rxjs", "bindgen_tone", "bindgen_types_d3", "bindgen_types_howler", "bindgen_types_leaflet", "bindgen_types_matter_js"]);
   });
 
   test("documents, tests and the index file select nothing", () => {

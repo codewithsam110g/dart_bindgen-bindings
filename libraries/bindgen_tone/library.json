@@ -1,0 +1,34 @@
+{
+  "npm": "tone",
+  "version": "15.1.22",
+  "integrity": "sha512-TCScAGD4sLsama5DjvTUXlLDXSqPealhL64nsdV1hhr6frPWve0DeSo63AKnSJwgfg55fhvxj0iPPRwPN5o0ag==",
+  "license": "MIT",
+  "entries": ["build/esm/index.d.ts"],
+  "linked": [
+    {
+      "npm": "automation-events",
+      "version": "7.1.19",
+      "integrity": "sha512-cD+TLhJTI0q4AI3ktd353lrGZiVa9AchowSDzQzzGjSoYe22js4vlS32VUtWuaulghi1Yq0KYNWKk9wWuGymPA==",
+      "license": "MIT"
+    },
+    {
+      "npm": "standardized-audio-context",
+      "version": "25.3.77",
+      "integrity": "sha512-Ki9zNz6pKcC5Pi+QPjPyVsD9GwJIJWgryji0XL9cAJXMGyn+dPOf6Qik1AHei0+UNVcc4BOCa0hWLBzlwqsW/A==",
+      "license": "MIT"
+    }
+  ],
+  "generator": { "version": "2.0.0", "jsRoot": "Tone" },
+  "revision": 0,
+  "runtime": {
+    "scripts": [
+      {
+        "npm": "tone",
+        "version": "15.1.22",
+        "integrity": "sha512-TCScAGD4sLsama5DjvTUXlLDXSqPealhL64nsdV1hhr6frPWve0DeSo63AKnSJwgfg55fhvxj0iPPRwPN5o0ag==",
+        "file": "build/Tone.js"
+      }
+    ]
+  },
+  "changelog": [{ "version": "15.1.0", "note": "First release: bindings for tone 15.1.22." }]
+}
