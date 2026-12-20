@@ -1,0 +1,275 @@
+# Builds, checks, attests and releases the bindings packages (D-47, D-52).
+#
+# It has been written but never run: the repository does not exist yet. docs/design.md lists what only a
+# first run on GitHub can show.
+#
+# Every action is pinned to a commit SHA; the version it was taken from is in the comment beside it.
+
+name: bindings
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      libraries:
+        description: "Libraries to build, as space-separated bindgen_ names. Empty means every library."
+        required: false
+        default: ""
+
+# Nothing below may write unless its own job asks for it.
+permissions:
+  contents: read
+
+# A newer push must not stop a release that is half made.
+concurrency:
+  group: bindings-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  # The build tool itself: types, unit tests, and every config and index entry.
+  tool:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm validate
+
+  # The tests that run Dart and Chrome: each check of the bar failing on a deliberately broken input, and the
+  # package repository trial (install, hash check, tampered archive, archives on another host).
+  toolchain:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - id: dart-version
+        run: echo "version=$(cat .dart-version)" >> "$GITHUB_OUTPUT"
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
+        with:
+          sdk: ${{ steps.dart-version.outputs.version }}
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test:toolchain
+        env:
+          BINDINGS_CHROME_NO_SANDBOX: "1"
+
+  # Which libraries to build: those whose config or runtime test changed, or all of them when the build tool did.
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      libraries: ${{ steps.plan.outputs.libraries }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BEFORE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+          REQUESTED: ${{ inputs.libraries }}
+        run: |
+          set -euo pipefail
+          all() { pnpm --silent bindings plan src/; }   # a change under src/ selects every library
+          if [ "$EVENT" = "workflow_dispatch" ] && [ -n "$REQUESTED" ]; then
+            printf 'libraries=%s\n' "$(printf '%s\n' $REQUESTED | node -e 'process.stdout.write(JSON.stringify(require("fs").readFileSync(0,"utf8").split("\n").filter(Boolean)))')" >> "$GITHUB_OUTPUT"
+          elif [ "$EVENT" = "workflow_dispatch" ]; then
+            printf 'libraries=%s\n' "$(all)" >> "$GITHUB_OUTPUT"
+          elif [ "$EVENT" = "pull_request" ]; then
+            printf 'libraries=%s\n' "$(git diff --name-only "$BASE_SHA" "$HEAD_SHA" | pnpm --silent bindings plan --stdin)" >> "$GITHUB_OUTPUT"
+          elif [ "$BEFORE_SHA" = "0000000000000000000000000000000000000000" ]; then
+            printf 'libraries=%s\n' "$(all)" >> "$GITHUB_OUTPUT"
+          else
+            printf 'libraries=%s\n' "$(git diff --name-only "$BEFORE_SHA" "$HEAD_SHA" | pnpm --silent bindings plan --stdin)" >> "$GITHUB_OUTPUT"
+          fi
+          cat "$GITHUB_OUTPUT"
+
+  # One runner per library: fetch, verify, generate, check, archive. The build makes the archive twice from
+  # scratch and fails if the two differ. It uses the published generator pinned in pnpm-lock.yaml (no
+  # --dev-generator), and the last step refuses a record that is not publishable.
+  build:
+    needs: [tool, plan]
+    if: needs.plan.outputs.libraries != '[]'
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        library: ${{ fromJSON(needs.plan.outputs.libraries) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - id: dart-version
+        run: echo "version=$(cat .dart-version)" >> "$GITHUB_OUTPUT"
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
+        with:
+          sdk: ${{ steps.dart-version.outputs.version }}
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - name: Build and check
+        env:
+          LIBRARY: ${{ matrix.library }}
+          # The runner has Chrome; its sandbox needs privileges a hosted runner may not grant. The page it loads
+          # is a local file the build made.
+          BINDINGS_CHROME_NO_SANDBOX: "1"
+        run: pnpm bindings build "$LIBRARY" --out out
+      - name: Refuse a build that is not publishable
+        run: pnpm bindings publishable out/*.build.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: bindings-${{ matrix.library }}
+          path: out/
+          if-no-files-found: error
+          retention-days: 7
+
+  # A second, independent build on a fresh runner: its archive must have the same SHA-256 as the first one's.
+  reproduce:
+    needs: [plan, build]
+    if: needs.plan.outputs.libraries != '[]'
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        library: ${{ fromJSON(needs.plan.outputs.libraries) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - id: dart-version
+        run: echo "version=$(cat .dart-version)" >> "$GITHUB_OUTPUT"
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
+        with:
+          sdk: ${{ steps.dart-version.outputs.version }}
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: bindings-${{ matrix.library }}
+          path: first
+      - name: Build again and compare
+        env:
+          LIBRARY: ${{ matrix.library }}
+          BINDINGS_CHROME_NO_SANDBOX: "1"
+        run: |
+          set -euo pipefail
+          pnpm bindings build "$LIBRARY" --out second
+          for archive in first/*.tar.gz; do
+            name="$(basename "$archive")"
+            a="$(sha256sum "$archive" | cut -d' ' -f1)"
+            b="$(sha256sum "second/$name" | cut -d' ' -f1)"
+            echo "$name first=$a second=$b"
+            [ "$a" = "$b" ] || { echo "::error::$name was not reproduced on a second runner"; exit 1; }
+          done
+
+  # Only a push to main releases. Attest each archive and record, then make one release per package version.
+  release:
+    needs: [tool, toolchain, plan, build, reproduce]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.plan.outputs.libraries != '[]'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write # create the releases
+      id-token: write # sign the attestations
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: bindings-*
+          merge-multiple: true
+          path: out
+      - name: Refuse a build that is not publishable
+        run: pnpm bindings publishable out/*.build.json
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            out/*.tar.gz
+            out/*.build.json
+      - name: Release (a version that exists is checked and left alone, never replaced)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          GITHUB_SHA: ${{ github.sha }}
+        run: pnpm bindings release out/*.build.json
+
+  # The static `dart pub` index, rebuilt from every release's record, so it never depends on what this run built.
+  index:
+    needs: [release]
+    if: always() && needs.release.result == 'success'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write # push the pub-index branch
+    concurrency:
+      group: bindings-pub-index
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - name: Collect the records of every release and write the index
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          pnpm bindings collect --out records
+          pnpm bindings index --records records --out pub \
+            --archive-url "https://github.com/${REPOSITORY}/releases/download/{name}-v{version}/{file}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pub-index
+          path: pub/
+          if-no-files-found: error
+      # The site's deploy takes its /pub files from this branch. It holds only generated files and is replaced
+      # on every run, so it is a derived copy, not history.
+      - name: Publish the index on the pub-index branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          COMMIT: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          gh auth setup-git
+          cd pub
+          git init -q -b pub-index
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Index for ${COMMIT}"
+          git push --force "https://github.com/${REPOSITORY}.git" pub-index

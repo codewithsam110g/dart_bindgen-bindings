@@ -1,0 +1,21 @@
+{
+  "npm": "@types/matter-js",
+  "version": "0.20.2",
+  "integrity": "sha512-3PPKy3QxvZ89h9+wdBV2488I1JLVs7DEpIkPvgO8JC1mUdiVSO37ZIvVctOTD7hIq8OAL2gJ3ugGSuUip6DhCw==",
+  "license": "MIT",
+  "entries": ["index.d.ts"],
+  "linked": [],
+  "generator": { "version": "2.0.0" },
+  "revision": 0,
+  "runtime": {
+    "scripts": [
+      {
+        "npm": "matter-js",
+        "version": "0.20.0",
+        "integrity": "sha512-iC9fYR7zVT3HppNnsFsp9XOoQdQN2tUyfaKg4CHLH8bN+j6GT4Gw7IH2rP0tflAebrHFw730RR3DkVSZRX8hwA==",
+        "file": "build/matter.js"
+      }
+    ]
+  },
+  "changelog": [{ "version": "0.20.0", "note": "First release: bindings for the typings of matter-js 0.20, from @types/matter-js 0.20.2." }]
+}

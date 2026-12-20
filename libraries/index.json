@@ -1,0 +1,7 @@
+{
+  "libraries": [
+    { "npm": "@types/leaflet", "name": "bindgen_types_leaflet" },
+    { "npm": "@types/matter-js", "name": "bindgen_types_matter_js" },
+    { "npm": "h3-js", "name": "bindgen_h3_js" }
+  ]
+}

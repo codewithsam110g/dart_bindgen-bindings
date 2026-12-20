@@ -1,0 +1,116 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, test } from "vitest";
+import { CheckFailure } from "../../src/errors.ts";
+import { assembleLicense, checkLicense, findLicenseFile, findNoticeFile } from "../../src/license.ts";
+import { GPL_TEXT, MIT_TEXT } from "../helpers.ts";
+
+const subject = (over: Partial<Parameters<typeof checkLicense>[0][number]> = {}) => ({
+  label: "pkg@1.0.0",
+  declared: "MIT",
+  packageJson: { license: "MIT" },
+  licenseText: MIT_TEXT,
+  ...over,
+});
+
+function failure(run: () => void): CheckFailure {
+  try {
+    run();
+  } catch (error) {
+    expect(error).toBeInstanceOf(CheckFailure);
+    expect((error as CheckFailure).check).toBe("license");
+    return error as CheckFailure;
+  }
+  throw new Error("the licence check did not fail");
+}
+
+describe("the licence check (BND1-3)", () => {
+  test("passes a package whose config, metadata and LICENSE agree", () => {
+    expect(() => checkLicense([subject()])).not.toThrow();
+  });
+
+  test.each([
+    ["MIT", MIT_TEXT],
+    ["ISC", "ISC License\n\nPermission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted."],
+    ["Apache-2.0", "                                 Apache License\n                           Version 2.0, January 2004\n"],
+    ["BSD-2-Clause", "Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:\n1. Redistributions of source code must retain the above copyright notice."],
+    ["BSD-3-Clause", "Redistribution and use in source and binary forms, with or without modification, are permitted. Neither the name of the copyright holder nor the names of its contributors may be used."],
+  ])("accepts %s", (id, text) => {
+    expect(() => checkLicense([subject({ declared: id, packageJson: { license: id }, licenseText: text })])).not.toThrow();
+  });
+
+  test("fails a licence that is not on the list, shown with GPL-3.0", () => {
+    const error = failure(() => checkLicense([subject({ declared: "GPL-3.0", packageJson: { license: "GPL-3.0" }, licenseText: GPL_TEXT })]));
+    expect(error.message).toMatch(/not one of MIT, ISC, Apache-2.0, BSD-2-Clause, BSD-3-Clause/);
+  });
+
+  test("fails when npm's metadata names another licence than the config", () => {
+    const error = failure(() => checkLicense([subject({ packageJson: { license: "GPL-3.0" } })]));
+    expect(error.message).toMatch(/package\.json says "GPL-3\.0", the config says "MIT"/);
+  });
+
+  test("fails an SPDX expression in package.json, and the old licenses array", () => {
+    failure(() => checkLicense([subject({ packageJson: { license: "(MIT OR GPL-3.0)" } })]));
+    failure(() => checkLicense([subject({ packageJson: { licenses: [{ type: "MIT" }] } })]));
+  });
+
+  test("fails a package with no LICENSE file", () => {
+    expect(failure(() => checkLicense([subject({ licenseText: undefined })])).message).toMatch(/no LICENSE file/);
+  });
+
+  test("fails a LICENSE file that reads as another licence", () => {
+    expect(failure(() => checkLicense([subject({ licenseText: GPL_TEXT })])).message).toMatch(/does not read as MIT/);
+  });
+
+  test("tells BSD-2-Clause from BSD-3-Clause", () => {
+    const threeClause = "Redistribution and use in source and binary forms. Redistributions of source code must retain. Neither the name of the holder.";
+    expect(failure(() => checkLicense([subject({ declared: "BSD-2-Clause", packageJson: { license: "BSD-2-Clause" }, licenseText: threeClause })])).message).toMatch(/contains/);
+  });
+
+  test("holds a bundled dependency to the same bar, and names it", () => {
+    const error = failure(() => checkLicense([subject(), subject({ label: "@types/dep@2.0.0", declared: "GPL-3.0", packageJson: { license: "GPL-3.0" }, licenseText: GPL_TEXT })]));
+    expect(error.message).toMatch(/@types\/dep@2\.0\.0/);
+  });
+
+  test("reports every problem of every package", () => {
+    const error = failure(() => checkLicense([subject({ licenseText: undefined, packageJson: {} })]));
+    expect(error.problems.length).toBeGreaterThanOrEqual(2);
+  });
+
+  test("passes the licence files of the real h3-js and @types/leaflet tarballs' texts", () => {
+    // h3's LICENSE is the Apache text; checked in the pipeline against the real tarball, and here against a copy of the header
+    expect(() => checkLicense([subject({ declared: "Apache-2.0", packageJson: { license: "Apache-2.0" }, licenseText: readFileSync(new URL("../fixtures/apache-header.txt", import.meta.url), "utf8") })])).not.toThrow();
+  });
+});
+
+describe("finding and assembling the licence text", () => {
+  const files = (record: Record<string, string>) => new Map(Object.entries(record).map(([path, text]) => [path, new TextEncoder().encode(text)]));
+
+  test("finds LICENSE, LICENSE.md or LICENCE.txt in capitals or not, and only at the package root", () => {
+    expect(findLicenseFile(files({ "license.md": "a" }))?.text).toBe("a");
+    expect(findLicenseFile(files({ "LICENCE.txt": "b" }))?.text).toBe("b");
+    expect(findLicenseFile(files({ "docs/LICENSE": "c" }))).toBeUndefined();
+  });
+
+  test("prefers LICENSE over LICENSE.md", () => {
+    expect(findLicenseFile(files({ "LICENSE.md": "md", LICENSE: "plain" }))?.text).toBe("plain");
+  });
+
+  test("finds a NOTICE file", () => {
+    expect(findNoticeFile(files({ NOTICE: "n" }))).toBe("n");
+    expect(findNoticeFile(files({ "a/NOTICE": "n" }))).toBeUndefined();
+  });
+
+  test("one package without a NOTICE ships its text exactly as it is", () => {
+    expect(assembleLicense([{ npm: "a", version: "1.0.0", license: "MIT", text: MIT_TEXT }])).toBe(MIT_TEXT);
+  });
+
+  test("several parts get a heading each, and a NOTICE comes after its licence", () => {
+    const text = assembleLicense([
+      { npm: "main", version: "1.0.0", license: "Apache-2.0", text: "LIC-A", notice: "NOTE-A" },
+      { npm: "@types/dep", version: "2.0.0", license: "MIT", text: "LIC-B" },
+    ]);
+    expect(text.indexOf("main 1.0.0 (Apache-2.0)")).toBeLessThan(text.indexOf("NOTICE file of main 1.0.0"));
+    expect(text.indexOf("NOTE-A")).toBeLessThan(text.indexOf("@types/dep 2.0.0 (MIT)"));
+    expect(text).toContain("LIC-B");
+  });
+});

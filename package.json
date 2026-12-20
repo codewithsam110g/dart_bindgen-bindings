@@ -1,0 +1,30 @@
+{
+  "name": "dart-bindgen-bindings",
+  "private": true,
+  "description": "Builds, checks and indexes ready-made Dart bindings for npm libraries from recorded inputs.",
+  "type": "module",
+  "packageManager": "pnpm@10.9.0+sha512.0486e394640d3c1fb3c9d43d49cf92879ff74f8516959c235308f5a8f62e2e19528a65cdc2a3058f587cde71eba3d5b56327c8c33a97e4c4051ca48a10ca2d5f",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "bindings": "tsx src/cli.ts",
+    "validate": "tsx src/cli.ts validate",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:toolchain": "vitest run --config vitest.toolchain.config.ts",
+    "test:pipeline": "vitest run --config vitest.pipeline.config.ts"
+  },
+  "dependencies": {
+    "fflate": "0.8.4",
+    "tar": "8.1.10"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "dart_bindgen_1_1_1": "npm:dart_bindgen@1.1.1",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3",
+    "vitest": "5.1.0",
+    "yaml": "2.9.1"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "npm": "h3-js",
+  "version": "4.5.0",
+  "integrity": "sha512-uKmdPc+DuarnR+XqZxEuWOMw7KzzKROrx3MLeJpFnMOs78S9M5eZ+X5RieS9UcSFQqbeXzbfWuX/W9Pyajinqw==",
+  "license": "Apache-2.0",
+  "entries": ["dist/types.d.ts"],
+  "linked": [],
+  "generator": { "version": "2.0.0", "jsRoot": "h3" },
+  "revision": 0,
+  "runtime": {
+    "scripts": [
+      {
+        "npm": "h3-js",
+        "version": "4.5.0",
+        "integrity": "sha512-uKmdPc+DuarnR+XqZxEuWOMw7KzzKROrx3MLeJpFnMOs78S9M5eZ+X5RieS9UcSFQqbeXzbfWuX/W9Pyajinqw==",
+        "file": "dist/h3-js.umd.js"
+      }
+    ]
+  },
+  "changelog": [{ "version": "4.5.0", "note": "First release: bindings for h3-js 4.5.0." }]
+}
