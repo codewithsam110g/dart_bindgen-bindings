@@ -59,6 +59,8 @@ export interface LibraryConfig extends PackageRef {
     version: string;
     /** `--js-root`, where the library's script build defines a global the typings do not. */
     jsRoot?: string;
+    /** `--root-is-default` (D-58): the root's value is the module's default export itself, as hls.js's `window.Hls` is the Hls class. */
+    rootIsDefault?: boolean;
   };
   /** Our own counter: the patch number of the package version (D-47). */
   revision: number;
@@ -202,7 +204,7 @@ export function parseLibrary(text: string, file: string, dir: string): Library {
     if (main && names.includes(main.npm)) problems.add("$.linked", "lists the main package");
   }
 
-  const generator = object(top.generator, "$.generator", ["version", "jsRoot"], problems);
+  const generator = object(top.generator, "$.generator", ["version", "jsRoot", "rootIsDefault"], problems);
   let generatorConfig: LibraryConfig["generator"] | undefined;
   if (generator) {
     const version = string(generator, "version", "$.generator", problems);
@@ -211,7 +213,17 @@ export function parseLibrary(text: string, file: string, dir: string): Library {
       problems.add("$.generator.version", `${JSON.stringify(version)} is not an exact version`);
     }
     if (jsRoot !== undefined && !JS_ROOT.test(jsRoot)) problems.add("$.generator.jsRoot", `${JSON.stringify(jsRoot)} is not a JavaScript global name`);
-    if (version !== undefined) generatorConfig = jsRoot === undefined ? { version } : { version, jsRoot };
+    const rootIsDefault = generator.rootIsDefault;
+    if (rootIsDefault !== undefined && typeof rootIsDefault !== "boolean") {
+      problems.add("$.generator.rootIsDefault", "must be a boolean");
+    }
+    if (version !== undefined) {
+      generatorConfig = {
+        version,
+        ...(jsRoot !== undefined ? { jsRoot } : {}),
+        ...(rootIsDefault === true ? { rootIsDefault: true } : {}),
+      };
+    }
   }
 
   const revision = top.revision;

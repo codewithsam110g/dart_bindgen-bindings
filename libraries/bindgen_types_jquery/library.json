@@ -1,0 +1,21 @@
+{
+  "npm": "@types/jquery",
+  "version": "4.0.1",
+  "integrity": "sha512-9a59A/tycXgYuPABcp6/3spSShn0NT2UOM4EfHvMumjYi4lJWTsK5SZWjhx3yRm9IHGCeWXdV2YfNsrWrft/CA==",
+  "license": "MIT",
+  "entries": ["index.d.ts"],
+  "linked": [],
+  "generator": { "version": "2.0.0" },
+  "revision": 0,
+  "runtime": {
+    "scripts": [
+      {
+        "npm": "jquery",
+        "version": "4.0.0",
+        "integrity": "sha512-TXCHVR3Lb6TZdtw1l3RTLf8RBWVGexdxL6AC8/e0xZKEpBflBsjh9/8LXw+dkNFuOyW9B7iB3O1sP7hS0Kiacg==",
+        "file": "dist/jquery.js"
+      }
+    ]
+  },
+  "changelog": [{ "version": "4.0.0", "note": "First release: bindings for the typings of jquery 4.0, from @types/jquery 4.0.1." }]
+}

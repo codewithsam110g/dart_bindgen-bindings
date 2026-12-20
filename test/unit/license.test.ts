@@ -67,6 +67,37 @@ describe("the licence check (BND1-3)", () => {
     expect(() => checkLicense([subject({ licenseText: single })])).not.toThrow();
   });
 
+  test("accepts the Apache-2.0 short-form boilerplate notice, which hls.js's LICENSE is (BND-4)", () => {
+    // The Apache-2.0 license's own appendix recommends this short form; the full text's header phrase
+    // ("Version 2.0, January 2004") is in it only through the appendix, and a package may ship the notice alone.
+    const shortForm = [
+      "Copyright (c) 2017 Example",
+      "",
+      'Licensed under the Apache License, Version 2.0 (the "License");',
+      "you may not use this file except in compliance with the License.",
+      "You may obtain a copy of the License at",
+      "",
+      "    http://www.apache.org/licenses/LICENSE-2.0",
+      "",
+      'Unless required by applicable law or agreed to in writing, software',
+      'distributed under the License is distributed on an "AS IS" BASIS,',
+      "WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.",
+      "See the License for the specific language governing permissions and",
+      "limitations under the License.",
+      "",
+    ].join("\n");
+    expect(() => checkLicense([subject({ declared: "Apache-2.0", packageJson: { license: "Apache-2.0" }, licenseText: shortForm })])).not.toThrow();
+  });
+
+  test("still refuses a text that is not Apache-2.0, whichever form it takes", () => {
+    const apache = { declared: "Apache-2.0", packageJson: { license: "Apache-2.0" } };
+    expect(failure(() => checkLicense([subject({ ...apache, licenseText: MIT_TEXT })])).message).toMatch(/does not read as Apache-2\.0/);
+    expect(failure(() => checkLicense([subject({ ...apache, licenseText: GPL_TEXT })])).message).toMatch(/does not read as Apache-2\.0/);
+    // A title without the licence's declaration line is not the licence.
+    const titleOnly = "Apache License\n\nThis project uses the Apache license, see the website.\n";
+    expect(failure(() => checkLicense([subject({ ...apache, licenseText: titleOnly })])).message).toMatch(/does not read as Apache-2\.0/);
+  });
+
   test("accepts the MIT text wrapped across lines, however the writer broke it (BND3-1)", () => {
     const wrapped = "Permission is hereby granted, free of charge, to any person obtaining a copy\nof this software\nTHE SOFTWARE IS PROVIDED 'AS IS' AND THE AUTHOR DISCLAIMS ALL WARRANTIES.";
     expect(() => checkLicense([subject({ licenseText: wrapped })])).not.toThrow();

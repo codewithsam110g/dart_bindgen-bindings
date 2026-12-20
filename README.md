@@ -2,7 +2,7 @@
 
 This repository builds Dart bindings for npm libraries with [dart_bindgen](https://github.com/codewithsam110g/dart_bindgen) and turns each one into a package that `dart pub` can install. Every package is made from inputs that are written down in this repository, so anyone can rebuild a package and compare the result with the one they installed. The packages hold no hand-written code. The only Dart written by hand in this repository is the runtime test of each library, which is never shipped.
 
-Nothing has been released yet. The repository exists only on one machine so far: there is no GitHub repository, no workflow run, no attestation and no package index on the site. The libraries below build with a local build of dart_bindgen, and their packages are marked as not publishable until dart_bindgen 2.0.0 is released and the repository is public. The commands below show how installing and checking a package will work, and the URL of the package repository is the planned one. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to add a library, and [docs/design.md](docs/design.md) gives the reason for each choice in the build and lists what could not be tested before the repository exists.
+This repository is public: <https://github.com/codewithsam110g/dart_bindgen-bindings>. Nothing has been released yet. dart_bindgen 2.0.0 is not on npm, so the libraries below build with a local build of dart_bindgen made from its repository, and their packages are marked as not publishable until 2.0.0 is released and the packages are built and released from it. The commands below show how installing and checking a package will work, and the URL of the package repository is the planned one. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to add a library, and [docs/design.md](docs/design.md) gives the reason for each choice in the build and lists what only a first run on GitHub can show.
 
 ## Libraries
 
@@ -13,6 +13,8 @@ Nothing has been released yet. The repository exists only on one machine so far:
 | `bindgen_codemirror_view` | @codemirror/view 6.44.3, with @codemirror/state 6.7.6, style-mod 4.1.5 | MIT | 6.44.0 |
 | `bindgen_dayjs` | dayjs 1.11.23 | MIT | 1.11.0 |
 | `bindgen_h3_js` | h3-js 4.5.0 | Apache-2.0 | 4.5.0 |
+| `bindgen_hls_js` | hls.js 1.7.5 | Apache-2.0 | 1.7.0 |
+| `bindgen_konva` | konva 10.14.0 | MIT | 10.14.0 |
 | `bindgen_marked` | marked 18.4.1 | MIT | 18.4.0 |
 | `bindgen_monaco_editor` | monaco-editor 0.58.0 | MIT | 0.58.0 |
 | `bindgen_ol` | ol 10.11.0, with geotiff 3.1.0-beta.0, @types/rbush 4.0.0 | BSD-2-Clause | 10.11.0 |
@@ -24,11 +26,12 @@ Nothing has been released yet. The repository exists only on one machine so far:
 | `bindgen_tone` | tone 15.1.22, with automation-events 7.1.19, standardized-audio-context 25.3.77 | MIT | 15.1.0 |
 | `bindgen_types_d3` | @types/d3 7.4.3, with its 30 linked typings packages | MIT | 7.4.0 |
 | `bindgen_types_howler` | @types/howler 2.2.13 | MIT | 2.2.0 |
+| `bindgen_types_jquery` | @types/jquery 4.0.1, with jquery 4.0.0 | MIT | 4.0.0 |
 | `bindgen_types_leaflet` | @types/leaflet 1.9.23, with @types/geojson 7946.0.16 | MIT | 1.9.0 |
 | `bindgen_types_matter_js` | @types/matter-js 0.20.2 | MIT | 0.20.0 |
 | `bindgen_types_three` | @types/three 0.187.0, with @types/webxr 0.5.24 | MIT | 0.187.0 |
 
-The list is the subset of the dart_bindgen project's 26 real packages that meets the bar: a library is added when its package builds, passes every check and rebuilds byte-identically. The libraries still not listed are hls.js, @types/google.maps (the library is not distributed on npm), @types/jquery, @types/lodash, konva, highlight.js and maplibre-gl; [docs/design.md](docs/design.md) says which reason each one has.
+The list is the subset of the dart_bindgen project's 26 real packages that meets the bar: a library is added when its package builds, passes every check and rebuilds byte-identically. The libraries still not listed are @types/google.maps (the library is not distributed on npm), @types/lodash, highlight.js and maplibre-gl; [docs/design.md](docs/design.md) says which reason each one has.
 
 A package is named `bindgen_` followed by the npm name in lowercase, with the leading `@` dropped and every other character that is not a letter or a digit turned into `_`. The first two numbers of its version are those of the library, and the last number counts our own revisions of the bindings for that library version.
 

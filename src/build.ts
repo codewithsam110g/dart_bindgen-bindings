@@ -121,7 +121,11 @@ export async function produceArchive(library: Library, options: BuildOptions, di
 
   const inputs = library.entries.map((entry) => `node_modules/${library.npm}/${entry}`);
   const outDir = join(directory, "generated");
-  const generatorLog = await runGenerator(options.generator, { cwd: stage, inputs, outDir, ...(library.generator.jsRoot ? { jsRoot: library.generator.jsRoot } : {}) });
+  const flags = {
+    ...(library.generator.jsRoot ? { jsRoot: library.generator.jsRoot } : {}),
+    ...(library.generator.rootIsDefault ? { rootIsDefault: true } : {}),
+  };
+  const generatorLog = await runGenerator(options.generator, { cwd: stage, inputs, outDir, ...flags });
 
   const generated = listFiles(outDir);
   const odd = generated.filter((path) => !path.endsWith(".dart"));
@@ -143,7 +147,7 @@ export async function produceArchive(library: Library, options: BuildOptions, di
   files.set("CHANGELOG.md", enc.encode(renderChangelog(library)));
   files.set(
     "README.md",
-    enc.encode(renderReadme(library, { dev: options.generator.mode === "dev", entryLibraries, generatorCommand: generatorCommandLine({ inputs, ...(library.generator.jsRoot ? { jsRoot: library.generator.jsRoot } : {}) }) })),
+    enc.encode(renderReadme(library, { dev: options.generator.mode === "dev", entryLibraries, generatorCommand: generatorCommandLine({ inputs, ...flags }) })),
   );
 
   return { files, archive: createArchive(files), entryLibraries, generatorLog };

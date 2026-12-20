@@ -84,10 +84,12 @@ export interface GeneratorRun {
   inputs: string[];
   outDir: string;
   jsRoot?: string;
+  /** The root's value is the module's default export itself (`--root-is-default`, D-58). */
+  rootIsDefault?: boolean;
 }
 
 /** The arguments of the one command that makes a library's Dart. */
-export function generatorArguments(run: Pick<GeneratorRun, "inputs" | "jsRoot">, outDir: string): string[] {
+export function generatorArguments(run: Pick<GeneratorRun, "inputs" | "jsRoot" | "rootIsDefault">, outDir: string): string[] {
   return [
     ...run.inputs.flatMap((input) => ["-d", input]),
     "-o",
@@ -95,11 +97,12 @@ export function generatorArguments(run: Pick<GeneratorRun, "inputs" | "jsRoot">,
     "--target",
     "js_interop", // D-47: packages carry dart:js_interop output
     ...(run.jsRoot ? ["--js-root", run.jsRoot] : []),
+    ...(run.rootIsDefault ? ["--root-is-default"] : []),
   ];
 }
 
 /** The same command as a line a person can run, for the package's README. */
-export function generatorCommandLine(run: Pick<GeneratorRun, "inputs" | "jsRoot">): string {
+export function generatorCommandLine(run: Pick<GeneratorRun, "inputs" | "jsRoot" | "rootIsDefault">): string {
   return ["dart_bindgen", ...generatorArguments(run, "lib")].join(" ");
 }
 

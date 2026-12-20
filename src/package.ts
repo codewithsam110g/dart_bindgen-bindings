@@ -79,7 +79,12 @@ export function renderReadme(library: Library, context: ReadmeContext): string {
     "",
   );
   if (library.generator.jsRoot) {
-    lines.push(`The bindings reach the library through the global \`${library.generator.jsRoot}\`.`, "");
+    lines.push(
+      `The bindings reach the library through the global \`${library.generator.jsRoot}\`${library.generator.rootIsDefault ? ", whose value is the module's default export itself" : ""}.`,
+      "",
+    );
+  } else if (library.generator.rootIsDefault) {
+    lines.push("The module's default export is the root itself: `export default` binds the root, not `<root>.default`.", "");
   }
   lines.push(
     "## Install",

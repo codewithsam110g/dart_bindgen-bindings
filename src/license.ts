@@ -15,12 +15,16 @@ export function isAllowedLicense(id: string): id is AllowedLicense {
  * Phrases every copy of each licence contains. This is a guard against a package whose `package.json` says MIT
  * and whose LICENSE file says something else; it is not legal review. A phrase must not depend on a style the
  * licence itself does not fix: the MIT text is written with `"AS IS"` or `'AS IS'` (socket.io's packages use the
- * single quotes), so the quote style is not part of the signature (BND3-1).
+ * single quotes), so the quote style is not part of the signature (BND3-1). The Apache-2.0 text is written in full
+ * or as the short-form boilerplate notice its own appendix recommends (hls.js ships the short form), so the
+ * signature accepts either form's declaration line (BND-4).
  */
 const SIGNATURES: Record<AllowedLicense, { has: RegExp[]; lacks?: RegExp[] }> = {
   MIT: { has: [/permission is hereby granted, free of charge/, /the software is provided ['"]as is['"]/] },
   ISC: { has: [/permission to use, copy, modify, and\/or distribute this software for any purpose/] },
-  "Apache-2.0": { has: [/apache license/, /version 2\.0, january 2004/] },
+  "Apache-2.0": {
+    has: [/apache license/, /version 2\.0, january 2004|licensed under the apache license, version 2\.0/],
+  },
   "BSD-2-Clause": {
     has: [/redistribution and use in source and binary forms/, /redistributions of source code must retain/],
     lacks: [/neither the name of/],

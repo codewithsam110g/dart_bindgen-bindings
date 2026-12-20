@@ -1,0 +1,21 @@
+{
+  "npm": "hls.js",
+  "version": "1.7.5",
+  "integrity": "sha512-QeE7+eC4fQ5LoeUbfg86tf6M5Nr9LMPMtRCRN42SsKM7AAKGjNULFFlWfKlNZDtBbFBmwQ8VM/pKIcx7TvNE5g==",
+  "license": "Apache-2.0",
+  "entries": ["dist/hls.d.ts"],
+  "linked": [],
+  "generator": { "version": "2.0.0", "jsRoot": "Hls", "rootIsDefault": true },
+  "revision": 0,
+  "runtime": {
+    "scripts": [
+      {
+        "npm": "hls.js",
+        "version": "1.7.5",
+        "integrity": "sha512-QeE7+eC4fQ5LoeUbfg86tf6M5Nr9LMPMtRCRN42SsKM7AAKGjNULFFlWfKlNZDtBbFBmwQ8VM/pKIcx7TvNE5g==",
+        "file": "dist/hls.js"
+      }
+    ]
+  },
+  "changelog": [{ "version": "1.7.0", "note": "First release: bindings for hls.js 1.7.5." }]
+}

@@ -33,7 +33,7 @@ function problemsOf(text: string): string[] {
 describe("the real configs", () => {
   test("the repository's index and every library config are valid", () => {
     const repository = loadRepository(root);
-    expect(repository.libraries.map((item) => item.name).sort()).toEqual(["bindgen_cesium", "bindgen_chart_js", "bindgen_codemirror_view", "bindgen_dayjs", "bindgen_h3_js", "bindgen_marked", "bindgen_monaco_editor", "bindgen_ol", "bindgen_pdfjs_dist", "bindgen_phaser", "bindgen_pixi_js", "bindgen_rxjs", "bindgen_socket_io_client", "bindgen_tone", "bindgen_types_d3", "bindgen_types_howler", "bindgen_types_leaflet", "bindgen_types_matter_js", "bindgen_types_three"]);
+    expect(repository.libraries.map((item) => item.name).sort()).toEqual(["bindgen_cesium", "bindgen_chart_js", "bindgen_codemirror_view", "bindgen_dayjs", "bindgen_h3_js", "bindgen_hls_js", "bindgen_konva", "bindgen_marked", "bindgen_monaco_editor", "bindgen_ol", "bindgen_pdfjs_dist", "bindgen_phaser", "bindgen_pixi_js", "bindgen_rxjs", "bindgen_socket_io_client", "bindgen_tone", "bindgen_types_d3", "bindgen_types_howler", "bindgen_types_jquery", "bindgen_types_leaflet", "bindgen_types_matter_js", "bindgen_types_three"]);
     const leaflet = repository.libraries.find((item) => item.name === "bindgen_types_leaflet")!;
     expect(leaflet.packageVersion).toBe("1.9.0"); // @types/leaflet 1.9.23: major.minor, then our revision
     expect(leaflet.linked.map((item) => item.npm)).toEqual(["@types/geojson"]);
@@ -116,6 +116,27 @@ describe("exact prerelease versions (BND3-2)", () => {
     ["a two-number version", (c: any) => { c.version = "4.5"; }, /not an exact version/],
     ["a tag", (c: any) => { c.version = "latest"; }, /not an exact version/],
   ])("refuses %s, which is not one exact version", (_label, change, expected) => {
+    expect(problemsOf(library(change)).join("\n")).toMatch(expected);
+  });
+});
+
+describe("the generator block's flags (BND4-1)", () => {
+  test("rootIsDefault is read as written and travels with the other flags", () => {
+    const parsed = parseLibrary(library((c) => { c.generator.rootIsDefault = true; }), "library.json", "/x");
+    expect(parsed.generator).toEqual({ version: "2.0.0", jsRoot: "h3", rootIsDefault: true });
+  });
+
+  test("rootIsDefault needs no jsRoot: a module's `export as namespace` can be the root (D-58)", () => {
+    const parsed = parseLibrary(library((c) => { delete c.generator.jsRoot; c.generator.rootIsDefault = true; }), "library.json", "/x");
+    expect(parsed.generator).toEqual({ version: "2.0.0", rootIsDefault: true });
+  });
+
+  test.each([
+    ["a misspelt rootIsDefault", (c: any) => { c.generator.rootIsdefault = true; }, /generator\.rootIsdefault: unknown field/],
+    ["the CLI flag's own spelling as a field name", (c: any) => { c.generator["root-is-default"] = true; }, /generator\["root-is-default"\]: unknown field|generator\.root-is-default: unknown field/],
+    ["a rootIsDefault that is not a boolean", (c: any) => { c.generator.rootIsDefault = "yes"; }, /rootIsDefault: must be a boolean/],
+    ["a rootIsDefault of 1", (c: any) => { c.generator.rootIsDefault = 1; }, /rootIsDefault: must be a boolean/],
+  ])("refuses %s", (_label, change, expected) => {
     expect(problemsOf(library(change)).join("\n")).toMatch(expected);
   });
 });

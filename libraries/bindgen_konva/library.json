@@ -1,0 +1,21 @@
+{
+  "npm": "konva",
+  "version": "10.14.0",
+  "integrity": "sha512-D7ap6uop/JQ2HEPUK2MvQB8oky+YPknzE7RbsTNGIz/PSV+2S8Hba3R8Z/sU7VujOqdd3jc2WucfHTfGsztnPQ==",
+  "license": "MIT",
+  "entries": ["lib/index.d.ts"],
+  "linked": [],
+  "generator": { "version": "2.0.0", "jsRoot": "Konva", "rootIsDefault": true },
+  "revision": 0,
+  "runtime": {
+    "scripts": [
+      {
+        "npm": "konva",
+        "version": "10.14.0",
+        "integrity": "sha512-D7ap6uop/JQ2HEPUK2MvQB8oky+YPknzE7RbsTNGIz/PSV+2S8Hba3R8Z/sU7VujOqdd3jc2WucfHTfGsztnPQ==",
+        "file": "konva.js"
+      }
+    ]
+  },
+  "changelog": [{ "version": "10.14.0", "note": "First release: bindings for konva 10.14.0." }]
+}
