@@ -2,7 +2,7 @@
 
 This note records the choices made in the first version of the build and the reason for each. The decisions that fix the goal are D-47 and D-52 in the dart_bindgen repository (`docs/decisions-log.md`): bindings for npm libraries are built only from recorded inputs, every archive is reproducible, allow-listed and checked, and the archives are release assets of this repository, listed by a static `dart pub` index that the dart_bindgen site serves.
 
-Nothing described here has run on GitHub yet.
+The decisions are in [decisions.md](decisions.md), and what is left to do in [roadmap.md](roadmap.md). In this note D-47, D-52 and other bare numbers above D-13 are the dart_bindgen repository's. On GitHub the build tool's own tests have run and pass; no package has been built or released there yet.
 
 ## What a build does
 
@@ -48,7 +48,7 @@ The generator is run through its command line, not its library API. The command 
 
 ## Linked typings: bundle them
 
-This is the proposed decision for the dependency libraries that dart_bindgen links in (its D-45). The package bundles the bindings that the generator writes for them.
+This is the decision for the dependency libraries that dart_bindgen links in (its D-45), recorded there as D-54. The package bundles the bindings that the generator writes for them.
 
 The generator writes the bindings of `@types/geojson` next to those of `@types/leaflet`, and the leaflet library imports them by relative path (`import 'geojson/index.dart'`). A package that depended on a separate `bindgen_types_geojson` instead would need those imports rewritten after generation. Then not every file in `lib/` would be the generator's own output, and the statement that anyone can reproduce a package with a plain npm install would no longer hold. The other way would be a generator option that maps a typings package to a Dart package, which does not exist.
 
@@ -140,9 +140,3 @@ The BND-4 round offered the three libraries the generator project's EXP brief fi
 - chart.js's runtime test imports the entry library now that it exports `Chart` and the types the chart is built from (its D-59); before, the entry hid those names and the test imported the typings library that declares them.
 - The licence check's Apache-2.0 signature accepted only the full text's header phrase. hls.js ships the short-form boilerplate notice the licence's own appendix recommends, so the signature accepts either form's declaration line, by the rule BND3-1 applied to the MIT quote style.
 - Every package was rebuilt with the candidate. Twelve archives came out byte-identical to the BND-3 ones; seven changed, each because of a decision the candidate carries: the literal overload names (its D-57) in @types/leaflet, @types/matter-js, phaser and pixi.js; the export routing (its D-59) in chart.js, ol and @types/three; the merged interface-and-class types (its D-60) in chart.js, pixi.js and @types/three. The seven stay at revision 0: a revision counts the bindings' revisions of a released version, and nothing has been released yet (CONTRIBUTING).
-
-## Open points
-
-- Decide the licence of this repository, which has none yet, and add the file.
-- Create the GitHub repository, turn on immutable releases, and run the workflow once with `workflow_dispatch`.
-- Publish dart_bindgen 2.0.0, add its alias to `package.json`, and rebuild every library without `--dev-generator`.
