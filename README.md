@@ -24,7 +24,7 @@ This repository is public: <https://github.com/codewithsam110g/dart_bindgen-bind
 | `bindgen_rxjs` | rxjs 7.8.2 | Apache-2.0 | 7.8.0 |
 | `bindgen_socket_io_client` | socket.io-client 4.8.4, with @socket.io/component-emitter 3.1.2, engine.io-client 6.6.9, engine.io-parser 5.2.3, socket.io-parser 4.2.8 | MIT | 4.8.0 |
 | `bindgen_tone` | tone 15.1.22, with automation-events 7.1.19, standardized-audio-context 25.3.77 | MIT | 15.1.0 |
-| `bindgen_types_d3` | @types/d3 7.4.3, with its 30 linked typings packages | MIT | 7.4.0 |
+| `bindgen_types_d3` | @types/d3 7.4.3, with its 31 linked typings packages | MIT | 7.4.0 |
 | `bindgen_types_howler` | @types/howler 2.2.13 | MIT | 2.2.0 |
 | `bindgen_types_jquery` | @types/jquery 4.0.1, with jquery 4.0.0 | MIT | 4.0.0 |
 | `bindgen_types_leaflet` | @types/leaflet 1.9.23, with @types/geojson 7946.0.16 | MIT | 1.9.0 |
