@@ -11,8 +11,7 @@ import { toolchainEnv } from "./support.ts";
 
 /**
  * The path CI takes: a generator installed from the lockfile under an alias, and a build that is marked
- * publishable. dart_bindgen 2.0.0 is not published yet, so this uses 1.1.1, the release the alias in
- * package.json stands in with; the mechanism is the same for any version.
+ * publishable.
  */
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const work = tempDir();
@@ -29,9 +28,9 @@ describe("a build with a published generator", () => {
   });
 
   test("the installed package has to be the version the alias names", () => {
-    const generator = publishedGenerator(root, "1.1.1");
+    const generator = publishedGenerator(root, "2.0.0");
     expect(generator.mode).toBe("published");
-    expect(generator.reportedVersion).toBe("1.1.1");
+    expect(generator.reportedVersion).toBe("2.0.0");
   });
 
   test("h3-js builds with it, passes every check, and the record is publishable and passes the release guard", async () => {
@@ -39,19 +38,17 @@ describe("a build with a published generator", () => {
     const dir = join(work.path, "library");
     mkdirSync(dir, { recursive: true });
     cpSync(join(source, "runtime"), join(dir, "runtime"), { recursive: true });
-    const config = JSON.parse(readFileSync(join(source, "library.json"), "utf8")) as { generator: { version: string } };
-    config.generator.version = "1.1.1"; // the published generator that exists today
-    const library = parseLibrary(JSON.stringify(config), "library.json", dir);
+    const library = parseLibrary(readFileSync(join(source, "library.json"), "utf8"), "library.json", dir);
 
     const out = join(work.path, "out");
     const result = await buildLibrary(library, {
       repoRoot: root,
       outDir: out,
-      generator: publishedGenerator(root, "1.1.1"),
+      generator: publishedGenerator(root, "2.0.0"),
       fetch: { cacheDir: join(root, ".cache", "npm") },
       env: toolchainEnv(),
     });
-    expect(result.record.generator).toMatchObject({ mode: "published", version: "1.1.1", reportedVersion: "1.1.1" });
+    expect(result.record.generator).toMatchObject({ mode: "published", version: "2.0.0", reportedVersion: "2.0.0" });
     expect(result.record.publishable, result.record.notPublishableBecause.join("; ")).toBe(true);
     expect(result.record.builds[0]).toBe(result.record.builds[1]);
     expect(() => assertPublishable([result.recordPath])).not.toThrow();

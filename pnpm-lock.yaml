@@ -18,9 +18,9 @@ importers:
       '@types/node':
         specifier: 24.19.5
         version: 24.19.5
-      dart_bindgen_1_1_1:
-        specifier: npm:dart_bindgen@1.1.1
-        version: dart_bindgen@1.1.1
+      dart_bindgen_2_0_0:
+        specifier: npm:dart_bindgen@2.0.0
+        version: dart_bindgen@2.0.0
       tsx:
         specifier: 4.23.16
         version: 4.23.16
@@ -382,8 +382,8 @@ packages:
   code-block-writer@13.0.3:
     resolution: {integrity: sha512-Oofo0pq3IKnsFtuHqSF7TqBfr71aeyZDVJ0HpmqB7FBM2qEigL0iPONSCZSO9pE9dZTAxANe5XHG9Uy0YMv8cg==}
 
-  dart_bindgen@1.1.1:
-    resolution: {integrity: sha512-DlTelomnea2iYUWDsdKAi2v+Re1UnI+KpygwC2n9U/ycHixZcsTVNDFzYiVHZ7rOuXaebPBMGrXMa4gx1so3xg==}
+  dart_bindgen@2.0.0:
+    resolution: {integrity: sha512-Y/E88HRmJ43QN5ztF4qKL1/E/mLDBgSfydiq/3GYwg0o6Wm7g9IYKP+M0tCNluiAjYsoJXalTlywatheOVAdDg==}
     engines: {node: ^22.12.0 || >=24}
     hasBin: true
 
@@ -976,7 +976,7 @@ snapshots:
 
   code-block-writer@13.0.3: {}
 
-  dart_bindgen@1.1.1:
+  dart_bindgen@2.0.0:
     dependencies:
       fast-glob: 3.3.3
       ts-morph: 28.0.0

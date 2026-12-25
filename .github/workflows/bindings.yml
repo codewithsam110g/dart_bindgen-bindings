@@ -1,7 +1,6 @@
 # Builds, checks, attests and releases the bindings packages (D-47, D-52).
 #
-# It has been written but never run: the repository does not exist yet. docs/design.md lists what only a
-# first run on GitHub can show.
+# docs/design.md lists what only a first release can show. A push to dev builds and tests; only a push to main releases (D-06).
 #
 # Every action is pinned to a commit SHA; the version it was taken from is in the comment beside it.
 
@@ -10,7 +9,7 @@ name: bindings
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [dev, main]
   workflow_dispatch:
     inputs:
       libraries:

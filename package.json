@@ -22,7 +22,7 @@
   },
   "devDependencies": {
     "@types/node": "24.19.5",
-    "dart_bindgen_1_1_1": "npm:dart_bindgen@1.1.1",
+    "dart_bindgen_2_0_0": "npm:dart_bindgen@2.0.0",
     "tsx": "4.23.16",
     "typescript": "5.9.3",
     "vitest": "5.1.0",
