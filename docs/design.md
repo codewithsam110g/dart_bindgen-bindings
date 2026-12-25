@@ -106,16 +106,9 @@ With Dart 3.13.5 against two local static servers, one on `localhost` for the in
 
 Every action is pinned to a commit SHA with its version in a comment, and a test checks that. The default token can only read. Only `release` and `index` may write, and nothing from the event reaches a shell command by text substitution, it goes through `env`. The package manager is pinned by hash in `packageManager`, which corepack verifies.
 
-## What only a first run on GitHub can show
+## What the first release showed
 
-- That the workflow file is accepted, including the `fromJSON` matrix and the empty case, which has not been run and is guarded by `if`.
-- That the hosted runner's Chrome starts in headless mode with the sandbox switched off, which `BINDINGS_CHROME_NO_SANDBOX` does.
-- That `dart-lang/setup-dart` installs the SDK named in `.dart-version`.
-- That `actions/attest-build-provenance` signs the archives and records with the permissions given, and that `gh attestation verify` accepts the result.
-- That `gh release create --draft`, `gh release edit --draft=false` and the redirect of a real release download work as the scripts and the trial assume. The trial used a local redirect, not GitHub's.
-- That a push to the `pub-index` branch works with the job's token, and that the site can deploy from it.
-- That a build on the runner gives the same SHA-256 as a build on another machine. Only the same machine has been shown.
-- That `dart_bindgen` 2.0.0, once published, builds the libraries the way the local build does.
+The first release (2026-12-26) ran as designed: the workflow, the pinned Dart SDK and headless Chrome on the hosted runner, the attestations (`gh attestation verify` accepts them), drafts that are published last and are then immutable, and the push to `pub-index`. All 22 archives built on GitHub's Linux runners had the same SHA-256 as the ones built on macOS. `dart pub get` installed two packages through the published index with the listed hashes. Still open: installing by name from the site, once it is live.
 
 ## What the other libraries taught
 

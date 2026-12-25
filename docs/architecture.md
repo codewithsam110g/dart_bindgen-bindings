@@ -41,6 +41,4 @@ bindings, and it is not a place to fix the generator.
 
 ## Known gaps
 
-- Nothing has been released, so attestations, release downloads and agreement between two machines are unproven until
-  R1 ([roadmap.md](roadmap.md)). design.md lists each point.
 - The checks use Dart 3.13.5. Dart 3.14 has been stable since 2026-12-22 and has not been tried here.

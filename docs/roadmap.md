@@ -9,7 +9,7 @@ The rounds BND-1 to BND-4 were planned in the generator repository; their briefs
 | M | Title | Outcome | Status |
 |---|-------|---------|--------|
 | BND-1 to BND-4 | The build and 22 libraries | Every offered library builds, passes every check and rebuilds byte-identically, against a local generator build | Done (2026-12-20) |
-| R1 | First release | The published dart_bindgen 2.0.0 is pinned, all 22 packages are released with attestations, and the `dart pub` index is on `pub-index` ([procedures/first-release.md](procedures/first-release.md)) | Planned, waits for 2.0.0 on npm |
+| R1 | First release | The published dart_bindgen 2.0.0 is pinned, all 22 packages are released with attestations, and the `dart pub` index is on `pub-index` ([procedures/first-release.md](procedures/first-release.md)) | Done (2026-12-26, PR #1): all 22 released, immutable and attested; both machines agreed on every hash |
 | R2 | More libraries | highlight.js (needs a CommonJS loading path, D-09), lodash (needs the generator's module augmentations), ol's `layer/Tile` and `source/OSM` (generator I-21) | Planned |
 
 **Not planned:** maplibre-gl, while its typings contradict their own licence (D-10); @types/google.maps, whose library is
