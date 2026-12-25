@@ -1,7 +1,6 @@
 # Builds, checks, attests and releases the bindings packages (D-47, D-52).
 #
-# The build tool's own jobs have run here; no package has been built or released yet. docs/design.md lists what
-# only a first release can show. A push to dev builds and tests; only a push to main releases (D-06).
+# docs/design.md lists what only a first release can show. A push to dev builds and tests; only a push to main releases (D-06).
 #
 # Every action is pinned to a commit SHA; the version it was taken from is in the comment beside it.
 

@@ -2,7 +2,7 @@
 
 This note records the choices made in the first version of the build and the reason for each. The decisions that fix the goal are D-47 and D-52 in the dart_bindgen repository (`docs/decisions-log.md`): bindings for npm libraries are built only from recorded inputs, every archive is reproducible, allow-listed and checked, and the archives are release assets of this repository, listed by a static `dart pub` index that the dart_bindgen site serves.
 
-The decisions are in [decisions.md](decisions.md), and what is left to do in [roadmap.md](roadmap.md). In this note D-47, D-52 and other bare numbers above D-13 are the dart_bindgen repository's. On GitHub the build tool's own tests have run and pass; no package has been built or released there yet.
+The decisions are in [decisions.md](decisions.md), and what is left to do in [roadmap.md](roadmap.md). In this note D-47, D-52 and other bare numbers above D-13 are the dart_bindgen repository's.
 
 ## What a build does
 
@@ -40,7 +40,7 @@ Typings that import other typings need those pinned too. `@types/leaflet` declar
 
 A released package is built with the published `dart_bindgen`, which the repository pins in `package.json` under an alias such as `"dart_bindgen_2_0_0": "npm:dart_bindgen@2.0.0"` and in `pnpm-lock.yaml`. The lockfile fixes the generator and everything it depends on, which `npm install dart_bindgen@2.0.0` would not: its dependencies are version ranges, and one of them (`ts-morph`) carries the TypeScript compiler that decides what the generator sees. The version in a library's config must be one that is installed this way.
 
-dart_bindgen 2.0.0 is not published yet, so the configs name it and cannot be built in that mode. `package.json` holds the published 1.1.1 under the alias `dart_bindgen_1_1_1` for one reason: a test runs a real library through this path with it, and shows that the build is marked publishable and passes the release guard. The alias is to be replaced by the 2.0.0 one. For now, `--dev-generator <tarball>` installs the tarball that `npm pack` makes of a local checkout. A build made that way has `publishable: false` in its record with the reason, says so at the top of the package's README, and is refused by `pnpm bindings publishable`, which CI runs twice before anything is attested.
+`--dev-generator <tarball>` installs the tarball that `npm pack` makes of a local checkout. A build made that way has `publishable: false` in its record with the reason, says so at the top of the package's README, and is refused by `pnpm bindings publishable`, which CI runs twice before anything is attested.
 
 The command the build runs carries the config's flags: `--target js_interop` always (D-47), `--js-root` where the config gives one, and `--root-is-default` where the config sets it (BND4-1). The last says the root's value is the module's default export itself, as hls.js's `window.Hls` is the Hls class and konva's `window.Konva` the Konva object (the generator project's D-58); without it the default export binds `<root>.default`, which those script builds do not define.
 

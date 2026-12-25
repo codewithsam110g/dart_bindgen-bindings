@@ -2,7 +2,7 @@
 
 This repository builds Dart bindings for npm libraries with [dart_bindgen](https://github.com/codewithsam110g/dart_bindgen) and turns each one into a package that `dart pub` can install. Every package is made from inputs that are written down in this repository, so anyone can rebuild a package and compare the result with the one they installed. The packages hold no hand-written code. The only Dart written by hand in this repository is the runtime test of each library, which is never shipped.
 
-This repository is public: <https://github.com/codewithsam110g/dart_bindgen-bindings>. Nothing has been released yet. dart_bindgen 2.0.0 is not on npm, so the libraries below build with a local build of dart_bindgen made from its repository, and their packages are marked as not publishable until 2.0.0 is released and the packages are built and released from it. The commands below show how installing and checking a package will work, and the URL of the package repository is the planned one. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to add a library, and [docs/design.md](docs/design.md) gives the reason for each choice in the build and lists what only a first run on GitHub can show.
+The packages are built with the published dart_bindgen 2.0.0. Each one is a [GitHub release](https://github.com/codewithsam110g/dart_bindgen-bindings/releases) of this repository, with its archive and the record of how it was built. Installing one by name, as shown below, works from the day the dart_bindgen site is live. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to add a library, and [docs/design.md](docs/design.md) gives the reason for each choice in the build.
 
 ## Libraries
 
@@ -69,7 +69,7 @@ The build refuses to produce a package unless all of these hold, and each one ha
 
 ## Build locally
 
-You need the Node.js version in `.node-version`, pnpm (`corepack enable` installs the pinned one), the Dart SDK in `.dart-version` and Chrome or Chromium. Once dart_bindgen 2.0.0 is released and listed in `package.json`:
+You need the Node.js version in `.node-version`, pnpm (`corepack enable` installs the pinned one), the Dart SDK in `.dart-version` and Chrome or Chromium:
 
 ```sh
 pnpm install --frozen-lockfile
@@ -77,10 +77,10 @@ pnpm validate
 pnpm bindings build bindgen_h3_js
 ```
 
-Until then, a build needs the tarball that `npm pack` makes of a local dart_bindgen checkout, and what it produces is marked as a development build that CI refuses:
+To try an unreleased dart_bindgen, build with the tarball that `npm pack` makes of its checkout. The result is marked as a development build, which CI refuses:
 
 ```sh
-pnpm bindings build bindgen_h3_js --dev-generator /path/to/dart_bindgen-2.0.0-dev.tgz
+pnpm bindings build bindgen_h3_js --dev-generator /path/to/dart_bindgen-<version>.tgz
 ```
 
 The archive and a `.build.json` record are written to `out/`. `pnpm test` runs the fast tests. `pnpm test:toolchain` runs the tests that need Dart and Chrome, and `pnpm test:pipeline` builds the three launch libraries against the tarball that `BINDINGS_DEV_GENERATOR` names.

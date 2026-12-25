@@ -22,7 +22,6 @@ describe("the command line", () => {
   test("build without a library, or with an unknown one, fails with a message", () => {
     expect(cli("build").stderr).toMatch(/name a library to build, or pass --all/);
     expect(cli("build", "bindgen_nope").stderr).toMatch(/no library "bindgen_nope" in libraries\/index\.json/);
-    expect(cli("build", "bindgen_h3_js").stderr).toMatch(/dart_bindgen 2\.0\.0 is not installed/); // CI mode, before 2.0.0 is published
   });
 
   test("an unknown command prints the usage and exits with 2", () => {

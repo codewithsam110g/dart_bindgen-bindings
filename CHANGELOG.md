@@ -10,7 +10,8 @@ propose lines in their report. At release time, Unreleased becomes the version's
 
 ### Added
 
-- The build tool, its checks and the release workflow, with 22 libraries (BND-1 to BND-4). Nothing has been released yet.
+- The build tool, its checks and the release workflow, with 22 libraries (BND-1 to BND-4), built with
+  the published dart_bindgen 2.0.0.
 
 ### Changed
 
