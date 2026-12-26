@@ -2,7 +2,7 @@
 
 This repository builds Dart bindings for npm libraries with [dart_bindgen](https://github.com/codewithsam110g/dart_bindgen) and turns each one into a package that `dart pub` can install. Every package is made from inputs that are written down in this repository, so anyone can rebuild a package and compare the result with the one they installed. The packages hold no hand-written code. The only Dart written by hand in this repository is the runtime test of each library, which is never shipped.
 
-The packages are built with the published dart_bindgen 2.0.0. Each one is a [GitHub release](https://github.com/codewithsam110g/dart_bindgen-bindings/releases) of this repository, with its archive and the record of how it was built. Installing one by name, as shown below, works from the day the dart_bindgen site is live. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to add a library, and [docs/design.md](docs/design.md) gives the reason for each choice in the build.
+The packages are built with the published dart_bindgen 2.0.0. Each one is a [GitHub release](https://github.com/codewithsam110g/dart_bindgen-bindings/releases) of this repository, with its archive and the record of how it was built. [The dart_bindgen site](https://dart-bindgen.ssrk.dev/bindings) serves the package index, so you can install one by name, as shown below. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to add a library, and [docs/design.md](docs/design.md) gives the reason for each choice in the build.
 
 ## Libraries
 

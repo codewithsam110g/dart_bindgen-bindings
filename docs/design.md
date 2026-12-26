@@ -108,7 +108,7 @@ Every action is pinned to a commit SHA with its version in a comment, and a test
 
 ## What the first release showed
 
-The first release (2026-12-26) ran as designed: the workflow, the pinned Dart SDK and headless Chrome on the hosted runner, the attestations (`gh attestation verify` accepts them), drafts that are published last and are then immutable, and the push to `pub-index`. All 22 archives built on GitHub's Linux runners had the same SHA-256 as the ones built on macOS. `dart pub get` installed two packages through the published index with the listed hashes. Still open: installing by name from the site, once it is live.
+The first release (2026-12-26) ran as designed: the workflow, the pinned Dart SDK and headless Chrome on the hosted runner, the attestations (`gh attestation verify` accepts them), drafts that are published last and are then immutable, and the push to `pub-index`. All 22 archives built on GitHub's Linux runners had the same SHA-256 as the ones built on macOS. `dart pub get` installed two packages through the published index with the listed hashes. Since the site went live the same day, a package installs by name from it with the listed hash.
 
 ## What the other libraries taught
 
